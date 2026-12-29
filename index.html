@@ -107,13 +107,13 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 
 <section id="panel-home">
 <h1 id="greeting">Good evening, Deepanshu.</h1>
-<p class="sub" id="subline">2027 plan · <b>1 Jan se 181 din</b> · syllabus 28 Feb tak</p>
+<p class="sub" id="subline">Target · <b>181 din streak, roz 6–7 ghante</b></p>
 <div class="card insight"><span class="k"><span>2027 plan</span></span><p id="insightText"></p></div>
 <div class="metrics" id="metrics"></div>
 
 <div class="streak">
 <div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="45" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle id="ringArc" cx="52" cy="52" r="45" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/></svg><div class="num"><div><b id="remainNum">181</b><small>din bache</small></div></div></div>
-<div style="flex:1;min-width:0"><h3>181-day streak</h3><p id="streakText">1 Jan 2027 se shuru · 30 Jun tak 181 din.</p><div class="dots" id="streakDots"></div><button class="mark" id="markBtn" type="button">Aaj ka din mark karo</button></div>
+<div style="flex:1;min-width:0"><h3>181-day streak</h3><p id="streakText">Roz 6–7 ghante padhai · 1 Jan se 30 Jun 2027.</p><div class="dots" id="streakDots"></div><button class="mark" id="markBtn" type="button">Aaj ka din mark karo</button></div>
 </div>
 
 <div class="sec"><span>Aaj ka plan</span><span id="planCount"></span></div>
@@ -162,18 +162,19 @@ function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).sl
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var defaults={
 tab:"home",
-insight:"2027 ka plan shuru: 1 Jan se 181 din, 28 Feb tak syllabus complete. Roz ka overview, bas chain todni nahi hai.",
+insight:"Target set hai: 181 din ki streak, roz 6–7 ghante padhai. 28 Feb tak syllabus complete, chain todni nahi hai.",
 metrics:[
-{k:"Study score",v:"0",u:"/100",d:"1 Jan 2027 se shuru"},
+{k:"Daily padhai",v:"6–7",u:" hrs",d:"Roz ka target · 181 din"},
 {k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
 {k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
 {k:"Mock rhythm",v:"3.5",u:"/week",d:"Target · alternate days"}],
 streak:{doneDays:0,markedDate:""},
 tasks:[
-{id:uid(),t:"Day 1 — 181 streak shuru",s:"1 Jan 2027 · pehla tick",done:false},
-{id:uid(),t:"Maths — Number System aage badhao",s:"Lecture + timed practice",done:false},
-{id:uid(),t:"English — Vocab roz",s:"15 words · recall check",done:false},
-{id:uid(),t:"Reasoning — 50 questions",s:"Mock alternate days",done:false}],
+{id:uid(),t:"Maths",s:"Lecture + timed practice",done:false},
+{id:uid(),t:"English",s:"Grammar revision + vocab",done:false},
+{id:uid(),t:"Reasoning",s:"50 questions · mock alternate days",done:false},
+{id:uid(),t:"GK / GS",s:"One-shot + PYQ",done:false},
+{id:uid(),t:"Din ka total 6–7 ghante",s:"Ho jaye to streak mark karo",done:false}],
 subjects:[
 {id:uid(),name:"Maths",note:"Number System chal raha hai · 2,000 Q target",pct:52,shade:"#f4f4f2",log:{}},
 {id:uid(),name:"English",note:"Grammar done · vocab chal raha hai",pct:64,shade:"#d8d8d2",log:{}},
@@ -189,7 +190,7 @@ notes:[
 {id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
 {id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
 {id:uid(),t:"Mock = analyse bhi",s:"Sirf dena kaafi nahi",c:"#c9c9c2",r:"1deg"},
-{id:uid(),t:"1 Jan → 30 Jun 2027",s:"181 din · 28 Feb syllabus deadline",c:"#ffffff",r:"-1.5deg"}]
+{id:uid(),t:"Target: 181 din streak",s:"Roz 6–7 ghante padhai · no break",c:"#ffffff",r:"-1.5deg"}]
 };
 var state;
 try{
@@ -219,7 +220,7 @@ $("ringArc").style.strokeDashoffset=String(283-(283*state.streak.doneDays/181));
 $("streakDots").innerHTML=Array.from({length:7},function(_,i){return '<i class="'+(i<Math.min(state.streak.doneDays,7)?"on":"")+'"></i>';}).join("");
 var marked=state.streak.markedDate===todayStr();
 var mb=$("markBtn");mb.textContent=marked?"Ho gaya aaj ka ✓":"Aaj ka din mark karo";mb.classList.toggle("done",marked);
-$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · chain chal rahi hai":"1 Jan 2027 se shuru · 30 Jun tak 181 din.";
+$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · chain chal rahi hai":"Roz 6–7 ghante padhai · 1 Jan se 30 Jun 2027.";
 $("planCount").textContent=doneTasks+"/"+state.tasks.length+" done";
 
 $("tasks").innerHTML=state.tasks.map(function(t){
