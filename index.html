@@ -107,7 +107,7 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 
 <section id="panel-home">
 <h1 id="greeting">Good evening, Deepanshu.</h1>
-<p class="sub" id="subline">Target · <b>181 din streak, roz 6–7 ghante</b></p>
+<p class="sub" id="subline">Target · <b>181 din mein 1000+ ghante</b> · roz 6–7 ghante</p>
 <div class="card insight"><span class="k"><span>2027 plan</span></span><p id="insightText"></p></div>
 <div class="metrics" id="metrics"></div>
 
@@ -162,12 +162,12 @@ function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).sl
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var defaults={
 tab:"home",
-insight:"Target set hai: 181 din ki streak, roz 6–7 ghante padhai. 28 Feb tak syllabus complete, chain todni nahi hai.",
+insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. 28 Feb tak syllabus complete, chain todni nahi hai.",
 metrics:[
 {k:"Daily padhai",v:"6–7",u:" hrs",d:"Roz ka target · 181 din"},
 {k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
 {k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
-{k:"Mock rhythm",v:"3.5",u:"/week",d:"Target · alternate days"}],
+{k:"181 din target",v:"1000+",u:" hrs",d:"Total padhai · 1 Jan–30 Jun"}],
 streak:{doneDays:0,markedDate:""},
 tasks:[
 {id:uid(),t:"Maths",s:"Lecture + timed practice",done:false},
@@ -190,7 +190,7 @@ notes:[
 {id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
 {id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
 {id:uid(),t:"Mock = analyse bhi",s:"Sirf dena kaafi nahi",c:"#c9c9c2",r:"1deg"},
-{id:uid(),t:"Target: 181 din streak",s:"Roz 6–7 ghante padhai · no break",c:"#ffffff",r:"-1.5deg"}]
+{id:uid(),t:"Target: 1000+ ghante",s:"181 din · roz 6–7 ghante · no break",c:"#ffffff",r:"-1.5deg"}]
 };
 var state;
 try{
