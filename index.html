@@ -1,403 +1,317 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>kundu003</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #fbfbfa;
-        --text: #141414;
-        --dim: #6f6f6a;
-        --border: #e7e7e3;
-        --accent: #e63b2e;
-        --on-accent: #ffffff;
-        --circle-border: #c9c9c2;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #111110;
-          --text: #f4f4f0;
-          --dim: #9c9c94;
-          --border: #2c2c2a;
-          --accent: #ff5347;
-          --circle-border: #45453f;
-        }
-      }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; min-height: 100%; }
-      body {
-        min-height: 100svh;
-        background: var(--bg);
-        color: var(--text);
-        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-      }
-      button { font: inherit; cursor: pointer; min-height: 2rem; }
-      button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-      main {
-        width: 100%;
-        max-width: 48rem;
-        margin: 0 auto;
-        padding: 2rem 1rem calc(2.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-      }
-      .name {
-        margin: 0;
-        text-align: center;
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: lowercase;
-        color: var(--dim);
-      }
-      h1 {
-        margin: 0.75rem 0 0;
-        text-align: center;
-        font-size: clamp(2.25rem, 9vw, 3rem);
-        font-weight: 900;
-        letter-spacing: -0.02em;
-        text-decoration: underline;
-        text-decoration-thickness: 3px;
-        text-underline-offset: 8px;
-      }
-      .stats {
-        margin-top: 2.5rem;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 1rem;
-      }
-      .remaining {
-        font-size: clamp(4.5rem, 18vw, 6rem);
-        line-height: 1;
-        font-weight: 900;
-        letter-spacing: -0.03em;
-        font-variant-numeric: tabular-nums;
-      }
-      .done-count {
-        font-size: 1.875rem;
-        line-height: 1;
-        font-weight: 900;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-      }
-      .done-count span + span { color: var(--dim); }
-      .stats p { margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 500; color: var(--dim); }
-      .stats .right p { text-align: right; }
-      .progress {
-        margin-top: 1.25rem;
-        height: 0.625rem;
-        overflow: hidden;
-        border-radius: 999px;
-        background: var(--border);
-      }
-      .progress-fill {
-        height: 100%;
-        width: 0%;
-        border-radius: 999px;
-        background: var(--accent);
-        transition: width 0.5s ease;
-      }
-      .mark-today {
-        margin-top: 1.5rem;
-        width: 100%;
-        border: 0;
-        border-radius: 999px;
-        background: var(--accent);
-        color: var(--on-accent);
-        padding: 1rem 1.5rem;
-        font-size: 1.125rem;
-        font-weight: 900;
-      }
-      .mark-today:active { opacity: 0.85; }
-      .complete {
-        margin: 1.5rem 0 0;
-        border-radius: 999px;
-        background: var(--text);
-        color: var(--bg);
-        padding: 1rem 1.5rem;
-        text-align: center;
-        font-size: 1.125rem;
-        font-weight: 900;
-      }
-      .hint {
-        margin: 1.5rem 0 0;
-        text-align: center;
-        font-size: 0.875rem;
-        color: var(--dim);
-      }
-      .grid {
-        margin-top: 1rem;
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 0.5rem;
-      }
-      @media (min-width: 480px) {
-        .grid { grid-template-columns: repeat(9, 1fr); gap: 0.625rem; }
-      }
-      @media (min-width: 768px) {
-        .grid { grid-template-columns: repeat(11, 1fr); }
-      }
-      @media (min-width: 1024px) {
-        .grid { grid-template-columns: repeat(13, 1fr); }
-      }
-      .day {
-        aspect-ratio: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 999px;
-        border: 2px solid var(--circle-border);
-        background: transparent;
-        color: var(--dim);
-        padding: 0;
-        font-size: 0.8125rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-      }
-      @media (min-width: 640px) { .day { font-size: 0.875rem; } }
-      .day.done {
-        border-color: transparent;
-        background: var(--text);
-        color: var(--bg);
-      }
-      .day.next {
-        border-color: var(--accent);
-        color: var(--accent);
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
-      }
-      footer {
-        margin-top: 2.5rem;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 0.75rem;
-      }
-      .reset {
-        border: 0;
-        background: transparent;
-        color: var(--dim);
-        padding: 0.5rem 1rem;
-        font-size: 0.875rem;
-        font-weight: 500;
-        text-decoration: underline;
-        text-underline-offset: 4px;
-      }
-      .reset:disabled { opacity: 0.4; cursor: default; }
-      .confirm-text { font-size: 0.875rem; font-weight: 500; }
-      .confirm-yes, .confirm-no {
-        border-radius: 999px;
-        padding: 0.625rem 1.25rem;
-        font-size: 0.875rem;
-        font-weight: 700;
-      }
-      .confirm-yes { border: 0; background: var(--accent); color: var(--on-accent); }
-      .confirm-no { border: 1px solid var(--circle-border); background: transparent; color: var(--text); }
-      [hidden] { display: none !important; }
-      @media (prefers-reduced-motion: reduce) {
-        .progress-fill, .day { transition: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p class="name">kundu003</p>
-      <h1>181 DAYS</h1>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>kundu003 — SSC CGL Padhai Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(120% 70% at 85% 0%,#2a2a2a 0%,#141414 48%,#0a0a0a 100%);background-attachment:fixed;color:#f4f4f2;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wrap{max-width:480px;margin:0 auto;padding:20px 14px calc(110px + env(safe-area-inset-bottom))}
+.brand{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px;letter-spacing:.04em}
+.brand span{color:#9a9a96}
+.brand small{font-weight:700;opacity:.5;letter-spacing:.12em;font-size:10px}
+h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-.01em}
+.sub{margin:0;font-size:13px;opacity:.6}
+.sub b{color:#fff;opacity:1}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:14px;margin-top:12px}
+.insight{background:linear-gradient(120deg,#262626,#171717);border-color:rgba(255,255,255,.22);width:100%;text-align:left;color:inherit}
+.insight .k{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#c9c9c4;display:flex;justify-content:space-between}
+.insight p{margin:6px 0 0;font-size:14px;line-height:1.45}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.metric{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px;text-align:left;color:inherit;width:100%}
+.metric .k{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.5}
+.metric .v{font-size:30px;font-weight:900;line-height:1.1}
+.metric .v small{font-size:14px;opacity:.45}
+.metric .d{font-size:11px;opacity:.55}
+.spark{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:8px}
+.spark i{flex:1;background:#e8e8e4;border-radius:3px;min-height:3px}
+.streak{background:#101010;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:16px;margin-top:12px;display:flex;gap:14px;align-items:center;box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.ring{position:relative;width:104px;height:104px;flex:0 0 104px}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num b{font-size:34px;line-height:1;display:block}
+.ring .num small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.streak h3{margin:0;font-size:18px;font-weight:900}
+.streak p{margin:4px 0 10px;font-size:12px;opacity:.6;line-height:1.4}
+.dots{display:flex;gap:5px;margin-bottom:12px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16)}
+.dots i.on{background:#fff}
+.mark{background:#fff;color:#0a0a0a;border:0;border-radius:99px;padding:11px 18px;font-weight:900;font-size:14px;width:100%}
+.mark.done{background:rgba(255,255,255,.14);color:#fff}
+.sec{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin:20px 2px 4px;display:flex;justify-content:space-between;align-items:center}
+.sec button{background:none;border:0;color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.8;padding:4px}
+.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:inherit}
+.tile .ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:18px;flex:0 0 44px;border:1px solid rgba(255,255,255,.25)}
+.tile b{font-size:16px;display:block}
+.tile span{font-size:12px;opacity:.55;display:block;margin-top:1px}
+.tile .pct{margin-left:auto;font-size:22px;font-weight:900}
+.pbar{height:7px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:10px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;background:#f4f4f2}
+.task{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:11px 12px;margin-top:8px}
+.tick{width:26px;height:26px;border-radius:50%;border:2.5px solid #f4f4f2;flex:0 0 26px;display:grid;place-items:center;font-weight:900;font-size:15px;background:transparent;color:#0a0a0a;padding:0}
+.task.done .tick{background:#fff}
+.task.done .tt{text-decoration:line-through;opacity:.5}
+.tt{font-weight:800;font-size:15px;line-height:1.15}
+.ts{font-size:12px;opacity:.55;margin-top:2px}
+.del{margin-left:auto;background:none;border:0;color:#fff;opacity:.45;font-size:18px;padding:4px 6px;flex:0 0 auto}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#f4f4f2;border-radius:99px;padding:11px 15px;font:inherit;font-size:14px}
+.addrow button{background:#fff;color:#0a0a0a;border:0;border-radius:99px;padding:11px 16px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;margin-top:10px}
+.cell{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.07);border:0;padding:0}
+.subjhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.subjhead b{font-size:19px}
+.subjhead span{font-size:13px;opacity:.55;font-weight:700}
+.months{display:flex;justify-content:space-between;font-size:10px;opacity:.45;margin-top:6px;font-weight:700}
+.logrow{display:flex;gap:8px;margin-top:12px}
+.logrow button{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:9px 4px;font-weight:800;font-size:13px}
+.logrow button:active{background:#fff;color:#0a0a0a}
+.cal{background:#f4f4f0;color:#141414;border-radius:22px;padding:14px;margin-top:12px}
+.cal h3{margin:0;font-size:22px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.cal h3 button{background:#141414;color:#fff;border:0;border-radius:99px;width:32px;height:32px;font-weight:900}
+.cal .tear{border-top:2px dashed rgba(0,0,0,.28);margin:10px -14px 12px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cd{aspect-ratio:.92;border-radius:10px;background:rgba(0,0,0,.055);font-size:12px;font-weight:800;padding:5px;position:relative;border:0;color:#141414;text-align:left}
+.cd.today{background:#141414;color:#fff}
+.cd.dim{opacity:.3}
+.cd .note{position:absolute;left:3px;right:3px;bottom:3px;font-size:8px;line-height:1.1;border-radius:5px;padding:2px 3px;font-weight:800;background:#dcdcd6;color:#141414;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cd.today .note{background:#fff}
+.weekrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.weekrow:last-child{border:0}
+.weekrow .d{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-weight:900;font-size:13px;flex:0 0 42px}
+.weekrow b{font-size:14px;display:block}.weekrow span{font-size:12px;opacity:.55}
+.board{background:linear-gradient(160deg,#333,#222);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:18px 12px 14px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.pin{border-radius:6px;padding:12px 11px 14px;color:#1a1a1a;font-size:13px;font-weight:800;line-height:1.35;box-shadow:0 8px 16px rgba(0,0,0,.45);position:relative;min-height:86px;border:0;text-align:left;width:100%}
+.pin:before{content:'';position:absolute;top:-6px;left:50%;width:13px;height:13px;border-radius:50%;background:#111;border:2px solid #f4f4f2;box-shadow:0 2px 4px rgba(0,0,0,.5);transform:translateX(-50%)}
+.pin small{display:block;font-weight:700;opacity:.55;margin-top:4px;font-size:11px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(452px,calc(100% - 28px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(24,24,24,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:6px;z-index:10}
+.tab{background:transparent;border:0;color:#f4f4f2;font-size:12px;font-weight:800;border-radius:17px;padding:11px 2px;opacity:.55}
+.tab.on{background:#fff;color:#0a0a0a;opacity:1}
+.hint{font-size:12px;text-align:center;opacity:.45;margin:16px 4px 0;font-weight:700;line-height:1.5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><div>KUNDU003<span>/</span></div><small>SSC CGL · PADHAI</small></div>
 
-      <section class="stats" aria-label="Progress">
-        <div>
-          <div class="remaining" id="remaining">181</div>
-          <p id="remaining-label">din bache hain</p>
-        </div>
-        <div class="right">
-          <div class="done-count"><span id="done-count">0</span><span>/181</span></div>
-          <p id="done-label">ho gaye · 0%</p>
-        </div>
-      </section>
+<section id="panel-home">
+<h1 id="greeting">Good evening, Deepanshu.</h1>
+<p class="sub" id="subline">Syllabus target <b>28 Feb 2027</b> · roz ek tick</p>
+<button class="card insight" id="insightBtn" type="button"><span class="k"><span>Aaj ka insight</span><span>Edit ✎</span></span><p id="insightText"></p></button>
+<div class="metrics" id="metrics"></div>
 
-      <div
-        class="progress"
-        id="progress"
-        role="progressbar"
-        aria-valuenow="0"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-label="0% din ho gaye"
-      >
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
+<div class="streak">
+<div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="45" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle id="ringArc" cx="52" cy="52" r="45" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/></svg><div class="num"><div><b id="remainNum">181</b><small>din bache</small></div></div></div>
+<div style="flex:1;min-width:0"><h3>181-day streak</h3><p id="streakText">Roz ek tick. Chain todni nahi hai.</p><div class="dots" id="streakDots"></div><button class="mark" id="markBtn" type="button">Aaj ka din mark karo</button></div>
+</div>
 
-      <button type="button" class="mark-today" id="mark-today">
-        Aaj ka din mark karo — 181
-      </button>
-      <p class="complete" id="complete" hidden>Ho gaya! 181 din pure.</p>
+<div class="sec"><span>Aaj ka plan</span><span id="planCount"></span></div>
+<div id="tasks"></div>
+<div class="addrow"><input id="taskInput" placeholder="Naya task likho..." autocomplete="off"><button id="taskAdd" type="button">Add karo</button></div>
 
-      <p class="hint">Kisi bhi circle par tap karke mark ya unmark kar sakte ho.</p>
+<div class="sec"><span>Program · SSC CGL</span><button id="editSubjects" type="button">Edit ✎</button></div>
+<div id="tiles"></div>
+</section>
 
-      <section class="grid" id="grid" aria-label="181 se 1 tak ke din"></section>
+<section id="panel-tracker" hidden>
+<h1>Habit tracker</h1>
+<p class="sub">Har subject ka apna grid. <b>Gehera safed = zyada padhai.</b> Aaj ke hours neeche se log karo, grid bhar jayega.</p>
+<div id="grids"></div>
+<div class="addrow"><input id="subjectInput" placeholder="Naya subject add karo..." autocomplete="off"><button id="subjectAdd" type="button">Add karo</button></div>
+</section>
 
-      <footer>
-        <button type="button" class="reset" id="reset" disabled>Reset karo</button>
-        <span class="confirm-text" id="confirm-text" hidden>Saare din clear kar dun?</span>
-        <button type="button" class="confirm-yes" id="confirm-yes" hidden>Haan, reset karo</button>
-        <button type="button" class="confirm-no" id="confirm-no" hidden>Nahi</button>
-      </footer>
-    </main>
+<section id="panel-calendar" hidden>
+<h1>Calendar</h1>
+<p class="sub">Month tear off karo, <b>plan chipka rahega.</b> Kisi date par tap karke note lagao.</p>
+<div class="cal"><h3><button id="calPrev" type="button" aria-label="Pichhla month">‹</button><span id="calTitle"></span><button id="calNext" type="button" aria-label="Agla month">›</button></h3><div class="tear"></div><div class="calgrid" id="calGrid"></div></div>
+<div class="sec"><span>Is hafte ki diary</span></div>
+<div class="card" id="weekDiary" style="margin-top:4px"></div>
+<div class="addrow"><input id="diaryInput" placeholder="Diary mein naya plan likho..." autocomplete="off"><button id="diaryAdd" type="button">Add karo</button></div>
+</section>
 
-    <script>
-      (function () {
-        var TOTAL = 181;
-        var STORAGE_KEY = "kundu003-181-days-marks-v1";
+<section id="panel-pinboard" hidden>
+<h1>Pinboard</h1>
+<p class="sub">Jo yaad rakhna hai, <b>pin kar do.</b> Note par tap karke edit ya delete karo.</p>
+<div class="board" id="board"></div>
+<div class="addrow"><input id="noteInput" placeholder="Naya note pin karo..." autocomplete="off"><button id="pinBtn" type="button">Pin karo</button></div>
+</section>
 
-        function loadMarks() {
-          try {
-            var raw = window.localStorage.getItem(STORAGE_KEY);
-            var parsed = raw ? JSON.parse(raw) : [];
-            if (!Array.isArray(parsed)) return new Set();
-            return new Set(
-              parsed.filter(function (day) {
-                return Number.isInteger(day) && day >= 1 && day <= TOTAL;
-              })
-            );
-          } catch (error) {
-            return new Set();
-          }
-        }
+<p class="hint">Sab data isi browser mein save hota hai.<br>kundu003 · SSC CGL first attempt</p>
+</div>
 
-        function saveMarks() {
-          try {
-            window.localStorage.setItem(
-              STORAGE_KEY,
-              JSON.stringify(Array.from(marked).sort(function (a, b) { return a - b; }))
-            );
-          } catch (error) {
-            /* Marks still work for this visit if storage is unavailable. */
-          }
-        }
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
 
-        var marked = loadMarks();
-        var grid = document.getElementById("grid");
-        var remainingEl = document.getElementById("remaining");
-        var remainingLabel = document.getElementById("remaining-label");
-        var doneCountEl = document.getElementById("done-count");
-        var doneLabel = document.getElementById("done-label");
-        var progress = document.getElementById("progress");
-        var progressFill = document.getElementById("progress-fill");
-        var markToday = document.getElementById("mark-today");
-        var complete = document.getElementById("complete");
-        var resetButton = document.getElementById("reset");
-        var confirmText = document.getElementById("confirm-text");
-        var confirmYes = document.getElementById("confirm-yes");
-        var confirmNo = document.getElementById("confirm-no");
-        var buttons = {};
+<script>
+(function(){
+"use strict";
+var KEY="kundu003-study-v2";
+var OLD_KEY="kundu003-181-days-marks-v1";
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var defaults={
+tab:"home",
+insight:"Number System lectures 8–9 bache hain. Pehle wo, phir 15-question timed set — din ka score wahi se badhega.",
+metrics:[
+{k:"Study score",v:"72",u:"/100",d:"Roz update karo"},
+{k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
+{k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
+{k:"Mock rhythm",v:"3.5",u:"/week",d:"Reasoning · alternate days"}],
+streak:{doneDays:0,markedDate:""},
+tasks:[
+{id:uid(),t:"Maths — Number System Lec 8–9",s:"Remainder wala part",done:false},
+{id:uid(),t:"English — Noun + Vocab",s:"Volume-1 · 15 words",done:false},
+{id:uid(),t:"Reasoning — 50 questions",s:"Mock alternate days",done:false}],
+subjects:[
+{id:uid(),name:"Maths",note:"Number System chal raha hai · 2,000 Q target",pct:52,shade:"#f4f4f2",log:{}},
+{id:uid(),name:"English",note:"Grammar done · vocab chal raha hai",pct:64,shade:"#d8d8d2",log:{}},
+{id:uid(),name:"Reasoning",note:"Mostly done · 50 Q roz",pct:78,shade:"#bdbdb6",log:{}},
+{id:uid(),name:"GK / GS",note:"Geography done · baaki subjects baaki",pct:24,shade:"transparent",log:{}}],
+calNotes:{},
+diary:[
+{id:uid(),d:"29",t:"Number System Lec 8–9",s:"Phir timed set · 15 Q / 15 min"},
+{id:uid(),d:"30",t:"English Noun + Vocab",s:"Volume-1 · 15 naye words"},
+{id:uid(),d:"31",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"}],
+notes:[
+{id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
+{id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
+{id:uid(),t:"Mock = analyse bhi",s:"Sirf dena kaafi nahi",c:"#c9c9c2",r:"1deg"},
+{id:uid(),t:"28 Feb 2027",s:"Syllabus complete deadline",c:"#ffffff",r:"-1.5deg"}]
+};
+var state;
+try{
+var raw=localStorage.getItem(KEY);
+state=raw?JSON.parse(raw):JSON.parse(JSON.stringify(defaults));
+if(!raw){
+try{var old=JSON.parse(localStorage.getItem(OLD_KEY)||"[]");if(Array.isArray(old))state.streak.doneDays=Math.min(181,old.length);}catch(e){}
+}
+}catch(e){state=JSON.parse(JSON.stringify(defaults));}
+var calCursor=new Date();calCursor.setDate(1);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}render();}
+function $(id){return document.getElementById(id);}
 
-        function nextDay() {
-          for (var day = TOTAL; day >= 1; day--) {
-            if (!marked.has(day)) return day;
-          }
-          return null;
-        }
+function render(){
+var h=new Date().getHours();
+$("greeting").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Deepanshu.";
+$("insightText").textContent=state.insight;
+var doneTasks=state.tasks.filter(function(t){return t.done;}).length;
+$("metrics").innerHTML=state.metrics.map(function(m,i){
+var spark="";
+if(i<2){var base=i===0?[35,50,42,65,58,80,72]:[50,56,60,64,68,72,76];
+spark='<div class="spark">'+base.map(function(x){return '<i style="height:'+x+'%"></i>';}).join("")+"</div>";}
+return '<button type="button" class="metric" data-metric="'+i+'"><span class="k">'+esc(m.k)+'</span><div class="v">'+esc(m.v)+'<small>'+esc(m.u)+'</small></div><div class="d">'+esc(m.d)+'</div>'+spark+"</button>";
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-metric]"),function(b){
+b.onclick=function(){var m=state.metrics[+b.dataset.metric];
+var v=prompt(m.k+" — naya value likho:",m.v);if(v===null)return;
+var d=prompt("Neeche wali chhoti line:",m.d);if(d===null)return;
+m.v=v;m.d=d;save();};});
 
-        function render() {
-          var doneCount = marked.size;
-          var remaining = TOTAL - doneCount;
-          var percent = Math.round((doneCount / TOTAL) * 100);
-          var next = nextDay();
+var remain=181-state.streak.doneDays;
+$("remainNum").textContent=remain;
+$("ringArc").style.strokeDashoffset=String(283-(283*state.streak.doneDays/181));
+$("streakDots").innerHTML=Array.from({length:7},function(_,i){return '<i class="'+(i<Math.min(state.streak.doneDays,7)?"on":"")+'"></i>';}).join("");
+var marked=state.streak.markedDate===todayStr();
+var mb=$("markBtn");mb.textContent=marked?"Ho gaya aaj ka ✓":"Aaj ka din mark karo";mb.classList.toggle("done",marked);
+$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · chain chal rahi hai":"Roz ek tick. Chain todni nahi hai.";
+$("planCount").textContent=doneTasks+"/"+state.tasks.length+" done";
 
-          remainingEl.textContent = String(remaining);
-          remainingLabel.textContent = remaining === 1 ? "din bacha hai" : "din bache hain";
-          doneCountEl.textContent = String(doneCount);
-          doneLabel.textContent = "ho gaye · " + percent + "%";
-          progress.setAttribute("aria-valuenow", String(percent));
-          progress.setAttribute("aria-label", percent + "% din ho gaye");
-          progressFill.style.width = percent + "%";
+$("tasks").innerHTML=state.tasks.map(function(t){
+return '<div class="task'+(t.done?" done":"")+'"><button type="button" class="tick" data-tick="'+t.id+'" aria-label="Tick karo">'+(t.done?"✓":"")+'</button><div style="flex:1;min-width:0"><div class="tt">'+esc(t.t)+'</div>'+(t.s?'<div class="ts">'+esc(t.s)+"</div>":"")+'</div><button type="button" class="del" data-deltask="'+t.id+'" aria-label="Delete">×</button></div>';
+}).join("")||'<div class="card" style="text-align:center;opacity:.6">Aaj ka plan khaali hai. Neeche se task add karo.</div>';
+Array.prototype.forEach.call(document.querySelectorAll("[data-tick]"),function(b){b.onclick=function(){var t=state.tasks.find(function(x){return x.id===b.dataset.tick;});if(t){t.done=!t.done;save();}};});
+Array.prototype.forEach.call(document.querySelectorAll("[data-deltask]"),function(b){b.onclick=function(){state.tasks=state.tasks.filter(function(x){return x.id!==b.dataset.deltask;});save();};});
 
-          if (next === null) {
-            markToday.hidden = true;
-            complete.hidden = false;
-          } else {
-            markToday.hidden = false;
-            complete.hidden = true;
-            markToday.textContent = "Aaj ka din mark karo — " + next;
-          }
+$("tiles").innerHTML=state.subjects.map(function(s){
+var letter=esc(s.name.trim().charAt(0).toUpperCase()||"?");
+var dark=s.shade!=="transparent";
+return '<button type="button" class="card tile" data-subject="'+s.id+'"><span class="ic" style="background:'+s.shade+';color:'+(dark?"#0a0a0a":"#f4f4f2")+'">'+letter+'</span><span style="flex:1;min-width:0"><b>'+esc(s.name)+'</b><span>'+esc(s.note)+'</span><span class="pbar"><i style="width:'+Math.max(0,Math.min(100,s.pct))+'%"></i></span></span><span class="pct">'+esc(s.pct)+'<small style="font-size:12px;opacity:.45">%</small></span></button>';
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-subject]"),function(b){b.onclick=function(){state.tab="tracker";save();window.scrollTo(0,0);};});
 
-          for (var day = TOTAL; day >= 1; day--) {
-            var button = buttons[day];
-            var done = marked.has(day);
-            button.className = "day" + (done ? " done" : day === next ? " next" : "");
-            button.setAttribute("aria-pressed", done ? "true" : "false");
-            button.setAttribute(
-              "aria-label",
-              done
-                ? "Din " + day + " ho gaya, tap karke unmark karo"
-                : "Din " + day + " mark karo"
-            );
-          }
+$("grids").innerHTML=state.subjects.map(function(s){
+var totalMin=Object.values(s.log||{}).reduce(function(a,b){return a+b;},0);
+var totalTxt=Math.floor(totalMin/60)+"h "+String(totalMin%60).padStart(2,"0")+"m";
+var cells="";
+for(var i=181;i>=0;i--){
+var d=new Date();d.setDate(d.getDate()-i);
+var mins=(s.log||{})[todayStr(d)]||0;
+var lvl=mins<=0?0:mins<45?.25:mins<90?.5:mins<150?.75:1;
+cells+='<div class="cell" title="'+todayStr(d)+'" style="'+(lvl?"background:#f4f4f2;opacity:"+lvl:"")+'"></div>';
+}
+var months=[];for(var m=5;m>=0;m--){var md=new Date();md.setMonth(md.getMonth()-m);months.push(md.toLocaleString("en",{month:"short"}));}
+return '<div class="card"><div class="subjhead"><b>'+esc(s.name)+'</b><span>'+totalTxt+' total</span></div><div class="grid">'+cells+'</div><div class="months">'+months.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div><div class="logrow"><button type="button" data-log="'+s.id+':30">+30 min</button><button type="button" data-log="'+s.id+':60">+1 hour</button><button type="button" data-log="'+s.id+':120">+2 hours</button><button type="button" data-delsubject="'+s.id+'" aria-label="Subject delete">×</button></div></div>';
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-log]"),function(b){b.onclick=function(){var p=b.dataset.log.split(":");var s=state.subjects.find(function(x){return x.id===p[0];});if(!s)return;s.log=s.log||{};var k=todayStr();s.log[k]=(s.log[k]||0)+(+p[1]);save();};});
+Array.prototype.forEach.call(document.querySelectorAll("[data-delsubject]"),function(b){b.onclick=function(){var s=state.subjects.find(function(x){return x.id===b.dataset.delsubject;});if(s&&confirm(s.name+" subject delete kar dun?")){state.subjects=state.subjects.filter(function(x){return x.id!==s.id;});save();}};});
 
-          resetButton.disabled = doneCount === 0;
-        }
+var y=calCursor.getFullYear(),mo=calCursor.getMonth();
+$("calTitle").textContent=calCursor.toLocaleString("en",{month:"long"})+" "+y;
+var firstDay=new Date(y,mo,1).getDay();
+var daysInMonth=new Date(y,mo+1,0).getDate();
+var cal="";
+for(var e=0;e<firstDay;e++)cal+='<div class="cd dim"></div>';
+for(var dnum=1;dnum<=daysInMonth;dnum++){
+var ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(dnum).padStart(2,"0");
+var note=state.calNotes[ds];
+cal+='<button type="button" class="cd'+(ds===todayStr()?" today":"")+'" data-calday="'+ds+'">'+dnum+(note?'<span class="note">'+esc(note)+"</span>":"")+"</button>";
+}
+$("calGrid").innerHTML=cal;
+Array.prototype.forEach.call(document.querySelectorAll("[data-calday]"),function(b){b.onclick=function(){var ds=b.dataset.calday;var v=prompt(ds+" par note likho (khaali chhoda to note hat jayega):",state.calNotes[ds]||"");if(v===null)return;if(v.trim())state.calNotes[ds]=v.trim();else delete state.calNotes[ds];save();};});
 
-        function toggle(day) {
-          if (marked.has(day)) {
-            marked.delete(day);
-          } else {
-            marked.add(day);
-          }
-          saveMarks();
-          render();
-        }
+$("weekDiary").innerHTML=state.diary.map(function(d){
+return '<div class="weekrow"><div class="d">'+esc(d.d)+'</div><div style="flex:1;min-width:0"><b>'+esc(d.t)+'</b><span>'+esc(d.s)+'</span></div><button type="button" class="del" data-deldiary="'+d.id+'" aria-label="Delete">×</button></div>';
+}).join("")||'<div style="text-align:center;opacity:.6;padding:8px">Diary khaali hai.</div>';
+Array.prototype.forEach.call(document.querySelectorAll("[data-deldiary]"),function(b){b.onclick=function(){state.diary=state.diary.filter(function(x){return x.id!==b.dataset.deldiary;});save();};});
 
-        for (var day = TOTAL; day >= 1; day--) {
-          (function (currentDay) {
-            var button = document.createElement("button");
-            button.type = "button";
-            button.className = "day";
-            button.textContent = String(currentDay);
-            button.addEventListener("click", function () {
-              toggle(currentDay);
-            });
-            buttons[currentDay] = button;
-            grid.appendChild(button);
-          })(day);
-        }
+$("board").innerHTML=state.notes.map(function(n){
+return '<button type="button" class="pin" data-note="'+n.id+'" style="background:'+n.c+';transform:rotate('+n.r+')">'+esc(n.t)+"<small>"+esc(n.s)+"</small></button>";
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-note]"),function(b){b.onclick=function(){var n=state.notes.find(function(x){return x.id===b.dataset.note;});if(!n)return;var v=prompt("Note edit karo (khaali chhoda to delete ho jayega):",n.t);if(v===null)return;if(!v.trim()){state.notes=state.notes.filter(function(x){return x.id!==n.id;});}else{var s=prompt("Neeche wali chhoti line:",n.s);if(s===null)return;n.t=v.trim();n.s=s;}save();};});
 
-        markToday.addEventListener("click", function () {
-          var next = nextDay();
-          if (next !== null) toggle(next);
-        });
+["home","tracker","calendar","pinboard"].forEach(function(p){$("panel-"+p).hidden=state.tab!==p;});
+var tabs=[["home","Home"],["tracker","Tracker"],["calendar","Calendar"],["pinboard","Pinboard"]];
+$("tabs").innerHTML=tabs.map(function(t){return '<button type="button" class="tab'+(state.tab===t[0]?" on":"")+'" data-tab="'+t[0]+'">'+t[1]+"</button>";}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){state.tab=b.dataset.tab;save();window.scrollTo(0,0);};});
+}
 
-        function setConfirming(confirming) {
-          resetButton.hidden = confirming;
-          confirmText.hidden = !confirming;
-          confirmYes.hidden = !confirming;
-          confirmNo.hidden = !confirming;
-        }
-
-        resetButton.addEventListener("click", function () {
-          setConfirming(true);
-        });
-        confirmNo.addEventListener("click", function () {
-          setConfirming(false);
-        });
-        confirmYes.addEventListener("click", function () {
-          marked = new Set();
-          saveMarks();
-          setConfirming(false);
-          render();
-        });
-
-        render();
-      })();
-    </script>
-  </body>
+$("markBtn").onclick=function(){
+if(state.streak.markedDate===todayStr()){state.streak.markedDate="";state.streak.doneDays=Math.max(0,state.streak.doneDays-1);}
+else{state.streak.markedDate=todayStr();state.streak.doneDays=Math.min(181,state.streak.doneDays+1);}
+save();
+};
+$("insightBtn").onclick=function(){var v=prompt("Aaj ka insight likho:",state.insight);if(v!==null&&v.trim()){state.insight=v.trim();save();}};
+$("editSubjects").onclick=function(){
+for(var i=0;i<state.subjects.length;i++){var s=state.subjects[i];
+var p=prompt(s.name+" — syllabus kitna % done hai?",s.pct);if(p===null)return;
+var n=prompt(s.name+" — neeche wali line:",s.note);if(n===null)return;
+s.pct=Math.max(0,Math.min(100,parseInt(p,10)||0));s.note=n;}
+save();
+};
+function addFrom(inputId,fn){var inp=$(inputId);var v=inp.value.trim();if(!v)return;fn(v);inp.value="";save();}
+$("taskAdd").onclick=function(){addFrom("taskInput",function(v){state.tasks.push({id:uid(),t:v,s:"",done:false});});};
+$("taskInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("taskAdd").click();});
+$("subjectAdd").onclick=function(){addFrom("subjectInput",function(v){state.subjects.push({id:uid(),name:v,note:"Naya subject",pct:0,shade:"#c9c9c2",log:{}});});};
+$("subjectInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("subjectAdd").click();});
+$("diaryAdd").onclick=function(){addFrom("diaryInput",function(v){state.diary.push({id:uid(),d:String(new Date().getDate()),t:v,s:""});});};
+$("diaryInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("diaryAdd").click();});
+$("pinBtn").onclick=function(){addFrom("noteInput",function(v){var cols=["#f4f4f0","#dcdcd6","#c9c9c2","#ffffff"];state.notes.unshift({id:uid(),t:v,s:"Abhi pin kiya",c:cols[state.notes.length%4],r:(state.notes.length%2?"1.5deg":"-1.5deg")});});};
+$("noteInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("pinBtn").click();});
+$("calPrev").onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);render();};
+$("calNext").onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);render();};
+render();
+})();
+</script>
+</body>
 </html>
