@@ -117,6 +117,9 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 </div>
 
 
+<div class="sec"><span>Aaj ka plan</span><span id="planCount"></span></div>
+<div id="tasks"></div>
+<div class="addrow"><input id="taskInput" placeholder="Naya task likho..." autocomplete="off"><button id="taskAdd" type="button">Add karo</button></div>
 <div class="sec"><span>Program · SSC CGL</span><span>Syllabus done</span></div>
 <div id="tiles"></div>
 </section>
@@ -152,32 +155,38 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <script>
 (function(){
 "use strict";
-var KEY="kundu003-study-2027-v4";
+var KEY="kundu003-study-2027-v5";
 var OLD_KEY="kundu003-181-days-marks-v1";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var defaults={
 tab:"home",
-insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. Chain todni nahi hai.",
+insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. 28 Feb tak syllabus complete, chain todni nahi hai.",
 metrics:[
 {k:"Daily padhai",v:"6–7",u:" hrs",d:"Roz ka target · 181 din"},
-{k:"Syllabus done",v:"46",u:"%",d:"181 din · 1 Jan–30 Jun 2027"},
+{k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
 {k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
 {k:"181 din target",v:"1000+",u:" hrs",d:"Total padhai · 1 Jan–30 Jun"}],
 streak:{doneDays:0,markedDate:""},
-tasks:[],
+tasks:[
+{id:uid(),t:"Maths",s:"Lecture + timed practice",done:false},
+{id:uid(),t:"English",s:"Grammar revision + vocab",done:false},
+{id:uid(),t:"Reasoning",s:"50 questions · mock alternate days",done:false},
+{id:uid(),t:"GK / GS",s:"One-shot + PYQ",done:false},
+{id:uid(),t:"Din ka total 6–7 ghante",s:"Ho jaye to streak mark karo",done:false}],
 subjects:[
 {id:uid(),name:"Maths",note:"Number System chal raha hai · 2,000 Q target",pct:52,shade:"#f4f4f2",log:{}},
 {id:uid(),name:"English",note:"Grammar done · vocab chal raha hai",pct:64,shade:"#d8d8d2",log:{}},
 {id:uid(),name:"Reasoning",note:"Mostly done · 50 Q roz",pct:78,shade:"#bdbdb6",log:{}},
 {id:uid(),name:"GK / GS",note:"Geography done · baaki subjects baaki",pct:24,shade:"transparent",log:{}}],
 timeLog:{},
-calNotes:{"2027-01-01":"Day 1","2027-06-30":"Day 181"},
+calNotes:{"2027-01-01":"Day 1","2027-02-28":"Syllabus deadline","2027-06-30":"Day 181"},
 diary:[
 {id:uid(),d:"1",t:"2027 Day 1 — streak shuru",s:"Fri 1 Jan · plan set, pehla tick"},
 {id:uid(),d:"2",t:"Maths + English vocab",s:"Number System · 15 words"},
-{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"}],
+{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"},
+{id:uid(),d:"28",t:"28 Feb — syllabus deadline",s:"Feb end tak syllabus complete"}],
 notes:[
 {id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
 {id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
@@ -198,6 +207,14 @@ function render(){
 var h=new Date().getHours();
 $("greeting").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Deepanshu.";
 $("insightText").textContent=state.insight;
+var doneTasks=state.tasks.filter(function(t){return t.done;}).length;
+$("planCount").textContent=doneTasks+"/"+state.tasks.length+" done";
+$("tasks").innerHTML=state.tasks.map(function(t){
+return '<div class="task'+(t.done?" done":"")+'"><button type="button" class="tick" data-tick="'+t.id+'" aria-label="Tick karo">'+(t.done?"✓":"")+'</button><div style="flex:1;min-width:0"><div class="tt">'+esc(t.t)+'</div>'+(t.s?'<div class="ts">'+esc(t.s)+"</div>":"")+'</div><button type="button" class="del" data-deltask="'+t.id+'" aria-label="Delete">×</button></div>';
+}).join("")||'<div class="card" style="text-align:center;opacity:.6">Aaj ka plan khaali hai. Neeche se task add karo.</div>';
+Array.prototype.forEach.call(document.querySelectorAll("[data-tick]"),function(b){b.onclick=function(){var t=state.tasks.find(function(x){return x.id===b.dataset.tick;});if(t){t.done=!t.done;save();}};});
+Array.prototype.forEach.call(document.querySelectorAll("[data-deltask]"),function(b){b.onclick=function(){state.tasks=state.tasks.filter(function(x){return x.id!==b.dataset.deltask;});save();};});
+
 $("tiles").innerHTML=state.subjects.map(function(s){
 var letter=esc(s.name.trim().charAt(0).toUpperCase()||"?");
 var dark=s.shade!=="transparent";
@@ -267,6 +284,8 @@ $("diaryAdd").onclick=function(){addFrom("diaryInput",function(v){state.diary.pu
 $("diaryInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("diaryAdd").click();});
 $("pinBtn").onclick=function(){addFrom("noteInput",function(v){var cols=["#f4f4f0","#dcdcd6","#c9c9c2","#ffffff"];state.notes.unshift({id:uid(),t:v,s:"Abhi pin kiya",c:cols[state.notes.length%4],r:(state.notes.length%2?"1.5deg":"-1.5deg")});});};
 $("noteInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("pinBtn").click();});
+$("taskAdd").onclick=function(){addFrom("taskInput",function(v){state.tasks.push({id:uid(),t:v,s:"",done:false});});};
+$("taskInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("taskAdd").click();});
 $("calPrev").onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);render();};
 $("calNext").onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);render();};
 render();
