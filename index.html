@@ -155,7 +155,7 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <script>
 (function(){
 "use strict";
-var KEY="kundu003-study-2027-v6";
+var KEY="kundu003-study-2027-v7";
 var OLD_KEY="kundu003-181-days-marks-v1";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -206,6 +206,16 @@ function render(){
 var h=new Date().getHours();
 $("greeting").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Deepanshu.";
 $("insightText").textContent=state.insight;
+$("metrics").innerHTML=state.metrics.map(function(m){
+return '<div class="metric"><span class="k">'+esc(m.k)+'</span><div class="v">'+esc(m.v)+'<small>'+esc(m.u)+'</small></div><div class="d">'+esc(m.d)+'</div></div>';
+}).join("");
+var remain=181-state.streak.doneDays;
+$("remainNum").textContent=remain;
+$("ringArc").style.strokeDashoffset=String(283-(283*state.streak.doneDays/181));
+$("streakDots").innerHTML=Array.from({length:7},function(_,i){return '<i class="'+(i<Math.min(state.streak.doneDays,7)?"on":"")+'"></i>';}).join("");
+var marked=state.streak.markedDate===todayStr();
+var mb=$("markBtn");mb.textContent=marked?"Ho gaya aaj ka ✓":"Aaj ka din mark karo";mb.classList.toggle("done",marked);
+$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · roz 6–7 ghante padhai":"Roz 6–7 ghante padhai · 1 Jan se 30 Jun 2027.";
 var doneTasks=state.tasks.filter(function(t){return t.done;}).length;
 $("planCount").textContent=doneTasks+"/"+state.tasks.length+" done";
 $("tasks").innerHTML=state.tasks.map(function(t){
