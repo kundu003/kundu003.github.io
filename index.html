@@ -107,26 +107,26 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 
 <section id="panel-home">
 <h1 id="greeting">Good evening, Deepanshu.</h1>
-<p class="sub" id="subline">Syllabus target <b>28 Feb 2027</b> · roz ek tick</p>
-<button class="card insight" id="insightBtn" type="button"><span class="k"><span>Aaj ka insight</span><span>Edit ✎</span></span><p id="insightText"></p></button>
+<p class="sub" id="subline">2027 plan · <b>1 Jan se 181 din</b> · syllabus 28 Feb tak</p>
+<div class="card insight"><span class="k"><span>2027 plan</span></span><p id="insightText"></p></div>
 <div class="metrics" id="metrics"></div>
 
 <div class="streak">
 <div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="45" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle id="ringArc" cx="52" cy="52" r="45" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/></svg><div class="num"><div><b id="remainNum">181</b><small>din bache</small></div></div></div>
-<div style="flex:1;min-width:0"><h3>181-day streak</h3><p id="streakText">Roz ek tick. Chain todni nahi hai.</p><div class="dots" id="streakDots"></div><button class="mark" id="markBtn" type="button">Aaj ka din mark karo</button></div>
+<div style="flex:1;min-width:0"><h3>181-day streak</h3><p id="streakText">1 Jan 2027 se shuru · 30 Jun tak 181 din.</p><div class="dots" id="streakDots"></div><button class="mark" id="markBtn" type="button">Aaj ka din mark karo</button></div>
 </div>
 
 <div class="sec"><span>Aaj ka plan</span><span id="planCount"></span></div>
 <div id="tasks"></div>
 <div class="addrow"><input id="taskInput" placeholder="Naya task likho..." autocomplete="off"><button id="taskAdd" type="button">Add karo</button></div>
 
-<div class="sec"><span>Program · SSC CGL</span><button id="editSubjects" type="button">Edit ✎</button></div>
+<div class="sec"><span>Program · SSC CGL</span><span>Syllabus done</span></div>
 <div id="tiles"></div>
 </section>
 
 <section id="panel-tracker" hidden>
 <h1>Habit tracker</h1>
-<p class="sub">Har subject ka apna grid. <b>Gehera safed = zyada padhai.</b> Aaj ke hours neeche se log karo, grid bhar jayega.</p>
+<p class="sub">2027 ka grid — <b>1 Jan se 30 Jun, 181 din.</b> Gehera safed = zyada padhai. Hours log karo, grid bhar jayega.</p>
 <div id="grids"></div>
 <div class="addrow"><input id="subjectInput" placeholder="Naya subject add karo..." autocomplete="off"><button id="subjectAdd" type="button">Add karo</button></div>
 </section>
@@ -155,49 +155,49 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <script>
 (function(){
 "use strict";
-var KEY="kundu003-study-v2";
+var KEY="kundu003-study-2027-v1";
 var OLD_KEY="kundu003-181-days-marks-v1";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var defaults={
 tab:"home",
-insight:"Number System lectures 8–9 bache hain. Pehle wo, phir 15-question timed set — din ka score wahi se badhega.",
+insight:"2027 ka plan shuru: 1 Jan se 181 din, 28 Feb tak syllabus complete. Roz ka overview, bas chain todni nahi hai.",
 metrics:[
-{k:"Study score",v:"72",u:"/100",d:"Roz update karo"},
+{k:"Study score",v:"0",u:"/100",d:"1 Jan 2027 se shuru"},
 {k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
 {k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
-{k:"Mock rhythm",v:"3.5",u:"/week",d:"Reasoning · alternate days"}],
+{k:"Mock rhythm",v:"3.5",u:"/week",d:"Target · alternate days"}],
 streak:{doneDays:0,markedDate:""},
 tasks:[
-{id:uid(),t:"Maths — Number System Lec 8–9",s:"Remainder wala part",done:false},
-{id:uid(),t:"English — Noun + Vocab",s:"Volume-1 · 15 words",done:false},
+{id:uid(),t:"Day 1 — 181 streak shuru",s:"1 Jan 2027 · pehla tick",done:false},
+{id:uid(),t:"Maths — Number System aage badhao",s:"Lecture + timed practice",done:false},
+{id:uid(),t:"English — Vocab roz",s:"15 words · recall check",done:false},
 {id:uid(),t:"Reasoning — 50 questions",s:"Mock alternate days",done:false}],
 subjects:[
 {id:uid(),name:"Maths",note:"Number System chal raha hai · 2,000 Q target",pct:52,shade:"#f4f4f2",log:{}},
 {id:uid(),name:"English",note:"Grammar done · vocab chal raha hai",pct:64,shade:"#d8d8d2",log:{}},
 {id:uid(),name:"Reasoning",note:"Mostly done · 50 Q roz",pct:78,shade:"#bdbdb6",log:{}},
 {id:uid(),name:"GK / GS",note:"Geography done · baaki subjects baaki",pct:24,shade:"transparent",log:{}}],
-calNotes:{},
+calNotes:{"2027-01-01":"Day 1","2027-02-28":"Syllabus deadline","2027-06-30":"Day 181"},
 diary:[
-{id:uid(),d:"29",t:"Number System Lec 8–9",s:"Phir timed set · 15 Q / 15 min"},
-{id:uid(),d:"30",t:"English Noun + Vocab",s:"Volume-1 · 15 naye words"},
-{id:uid(),d:"31",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"}],
+{id:uid(),d:"1",t:"2027 Day 1 — streak shuru",s:"Fri 1 Jan · plan set, pehla tick"},
+{id:uid(),d:"2",t:"Maths + English vocab",s:"Number System · 15 words"},
+{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"},
+{id:uid(),d:"28",t:"28 Feb — syllabus deadline",s:"Feb end tak syllabus complete"}],
 notes:[
 {id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
 {id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
 {id:uid(),t:"Mock = analyse bhi",s:"Sirf dena kaafi nahi",c:"#c9c9c2",r:"1deg"},
-{id:uid(),t:"28 Feb 2027",s:"Syllabus complete deadline",c:"#ffffff",r:"-1.5deg"}]
+{id:uid(),t:"1 Jan → 30 Jun 2027",s:"181 din · 28 Feb syllabus deadline",c:"#ffffff",r:"-1.5deg"}]
 };
 var state;
 try{
 var raw=localStorage.getItem(KEY);
 state=raw?JSON.parse(raw):JSON.parse(JSON.stringify(defaults));
-if(!raw){
-try{var old=JSON.parse(localStorage.getItem(OLD_KEY)||"[]");if(Array.isArray(old))state.streak.doneDays=Math.min(181,old.length);}catch(e){}
-}
+
 }catch(e){state=JSON.parse(JSON.stringify(defaults));}
-var calCursor=new Date();calCursor.setDate(1);
+var calCursor=new Date();if(calCursor<new Date(2027,0,1))calCursor=new Date(2027,0,1);else calCursor.setDate(1);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}render();}
 function $(id){return document.getElementById(id);}
 
@@ -210,13 +210,8 @@ $("metrics").innerHTML=state.metrics.map(function(m,i){
 var spark="";
 if(i<2){var base=i===0?[35,50,42,65,58,80,72]:[50,56,60,64,68,72,76];
 spark='<div class="spark">'+base.map(function(x){return '<i style="height:'+x+'%"></i>';}).join("")+"</div>";}
-return '<button type="button" class="metric" data-metric="'+i+'"><span class="k">'+esc(m.k)+'</span><div class="v">'+esc(m.v)+'<small>'+esc(m.u)+'</small></div><div class="d">'+esc(m.d)+'</div>'+spark+"</button>";
+return '<div class="metric"><span class="k">'+esc(m.k)+'</span><div class="v">'+esc(m.v)+'<small>'+esc(m.u)+'</small></div><div class="d">'+esc(m.d)+'</div>'+spark+"</div>";
 }).join("");
-Array.prototype.forEach.call(document.querySelectorAll("[data-metric]"),function(b){
-b.onclick=function(){var m=state.metrics[+b.dataset.metric];
-var v=prompt(m.k+" — naya value likho:",m.v);if(v===null)return;
-var d=prompt("Neeche wali chhoti line:",m.d);if(d===null)return;
-m.v=v;m.d=d;save();};});
 
 var remain=181-state.streak.doneDays;
 $("remainNum").textContent=remain;
@@ -224,7 +219,7 @@ $("ringArc").style.strokeDashoffset=String(283-(283*state.streak.doneDays/181));
 $("streakDots").innerHTML=Array.from({length:7},function(_,i){return '<i class="'+(i<Math.min(state.streak.doneDays,7)?"on":"")+'"></i>';}).join("");
 var marked=state.streak.markedDate===todayStr();
 var mb=$("markBtn");mb.textContent=marked?"Ho gaya aaj ka ✓":"Aaj ka din mark karo";mb.classList.toggle("done",marked);
-$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · chain chal rahi hai":"Roz ek tick. Chain todni nahi hai.";
+$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · chain chal rahi hai":"1 Jan 2027 se shuru · 30 Jun tak 181 din.";
 $("planCount").textContent=doneTasks+"/"+state.tasks.length+" done";
 
 $("tasks").innerHTML=state.tasks.map(function(t){
@@ -244,13 +239,13 @@ $("grids").innerHTML=state.subjects.map(function(s){
 var totalMin=Object.values(s.log||{}).reduce(function(a,b){return a+b;},0);
 var totalTxt=Math.floor(totalMin/60)+"h "+String(totalMin%60).padStart(2,"0")+"m";
 var cells="";
-for(var i=181;i>=0;i--){
-var d=new Date();d.setDate(d.getDate()-i);
+for(var i=0;i<181;i++){
+var d=new Date(2027,0,1+i);
 var mins=(s.log||{})[todayStr(d)]||0;
 var lvl=mins<=0?0:mins<45?.25:mins<90?.5:mins<150?.75:1;
 cells+='<div class="cell" title="'+todayStr(d)+'" style="'+(lvl?"background:#f4f4f2;opacity:"+lvl:"")+'"></div>';
 }
-var months=[];for(var m=5;m>=0;m--){var md=new Date();md.setMonth(md.getMonth()-m);months.push(md.toLocaleString("en",{month:"short"}));}
+var months=["Jan","Feb","Mar","Apr","May","Jun"];
 return '<div class="card"><div class="subjhead"><b>'+esc(s.name)+'</b><span>'+totalTxt+' total</span></div><div class="grid">'+cells+'</div><div class="months">'+months.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div><div class="logrow"><button type="button" data-log="'+s.id+':30">+30 min</button><button type="button" data-log="'+s.id+':60">+1 hour</button><button type="button" data-log="'+s.id+':120">+2 hours</button><button type="button" data-delsubject="'+s.id+'" aria-label="Subject delete">×</button></div></div>';
 }).join("");
 Array.prototype.forEach.call(document.querySelectorAll("[data-log]"),function(b){b.onclick=function(){var p=b.dataset.log.split(":");var s=state.subjects.find(function(x){return x.id===p[0];});if(!s)return;s.log=s.log||{};var k=todayStr();s.log[k]=(s.log[k]||0)+(+p[1]);save();};});
@@ -289,14 +284,6 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b)
 $("markBtn").onclick=function(){
 if(state.streak.markedDate===todayStr()){state.streak.markedDate="";state.streak.doneDays=Math.max(0,state.streak.doneDays-1);}
 else{state.streak.markedDate=todayStr();state.streak.doneDays=Math.min(181,state.streak.doneDays+1);}
-save();
-};
-$("insightBtn").onclick=function(){var v=prompt("Aaj ka insight likho:",state.insight);if(v!==null&&v.trim()){state.insight=v.trim();save();}};
-$("editSubjects").onclick=function(){
-for(var i=0;i<state.subjects.length;i++){var s=state.subjects[i];
-var p=prompt(s.name+" — syllabus kitna % done hai?",s.pct);if(p===null)return;
-var n=prompt(s.name+" — neeche wali line:",s.note);if(n===null)return;
-s.pct=Math.max(0,Math.min(100,parseInt(p,10)||0));s.note=n;}
 save();
 };
 function addFrom(inputId,fn){var inp=$(inputId);var v=inp.value.trim();if(!v)return;fn(v);inp.value="";save();}
