@@ -6,33 +6,398 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>kundu003</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfbfa;
+        --text: #141414;
+        --dim: #6f6f6a;
+        --border: #e7e7e3;
+        --accent: #e63b2e;
+        --on-accent: #ffffff;
+        --circle-border: #c9c9c2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111110;
+          --text: #f4f4f0;
+          --dim: #9c9c94;
+          --border: #2c2c2a;
+          --accent: #ff5347;
+          --circle-border: #45453f;
+        }
+      }
       * { box-sizing: border-box; }
       html, body { margin: 0; min-height: 100%; }
       body {
         min-height: 100svh;
-        display: grid;
-        place-items: center;
-        padding: 24px;
-        padding-bottom: max(24px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-        background: #ffffff;
-        color: #111111;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      button { font: inherit; cursor: pointer; min-height: 2rem; }
+      button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      main {
+        width: 100%;
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 2rem 1rem calc(2.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .name {
+        margin: 0;
+        text-align: center;
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: lowercase;
+        color: var(--dim);
       }
       h1 {
-        margin: 0;
-        font-size: clamp(2rem, 8vw, 3.5rem);
-        font-weight: 700;
+        margin: 0.75rem 0 0;
+        text-align: center;
+        font-size: clamp(2.25rem, 9vw, 3rem);
+        font-weight: 900;
         letter-spacing: -0.02em;
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 8px;
       }
-      @media (prefers-color-scheme: dark) {
-        body { background: #111111; color: #ffffff; }
+      .stats {
+        margin-top: 2.5rem;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .remaining {
+        font-size: clamp(4.5rem, 18vw, 6rem);
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .done-count {
+        font-size: 1.875rem;
+        line-height: 1;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .done-count span + span { color: var(--dim); }
+      .stats p { margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 500; color: var(--dim); }
+      .stats .right p { text-align: right; }
+      .progress {
+        margin-top: 1.25rem;
+        height: 0.625rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--border);
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: var(--accent);
+        transition: width 0.5s ease;
+      }
+      .mark-today {
+        margin-top: 1.5rem;
+        width: 100%;
+        border: 0;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--on-accent);
+        padding: 1rem 1.5rem;
+        font-size: 1.125rem;
+        font-weight: 900;
+      }
+      .mark-today:active { opacity: 0.85; }
+      .complete {
+        margin: 1.5rem 0 0;
+        border-radius: 999px;
+        background: var(--text);
+        color: var(--bg);
+        padding: 1rem 1.5rem;
+        text-align: center;
+        font-size: 1.125rem;
+        font-weight: 900;
+      }
+      .hint {
+        margin: 1.5rem 0 0;
+        text-align: center;
+        font-size: 0.875rem;
+        color: var(--dim);
+      }
+      .grid {
+        margin-top: 1rem;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.5rem;
+      }
+      @media (min-width: 480px) {
+        .grid { grid-template-columns: repeat(9, 1fr); gap: 0.625rem; }
+      }
+      @media (min-width: 768px) {
+        .grid { grid-template-columns: repeat(11, 1fr); }
+      }
+      @media (min-width: 1024px) {
+        .grid { grid-template-columns: repeat(13, 1fr); }
+      }
+      .day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        border: 2px solid var(--circle-border);
+        background: transparent;
+        color: var(--dim);
+        padding: 0;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      @media (min-width: 640px) { .day { font-size: 0.875rem; } }
+      .day.done {
+        border-color: transparent;
+        background: var(--text);
+        color: var(--bg);
+      }
+      .day.next {
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      footer {
+        margin-top: 2.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+      .reset {
+        border: 0;
+        background: transparent;
+        color: var(--dim);
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .reset:disabled { opacity: 0.4; cursor: default; }
+      .confirm-text { font-size: 0.875rem; font-weight: 500; }
+      .confirm-yes, .confirm-no {
+        border-radius: 999px;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+      .confirm-yes { border: 0; background: var(--accent); color: var(--on-accent); }
+      .confirm-no { border: 1px solid var(--circle-border); background: transparent; color: var(--text); }
+      [hidden] { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill, .day { transition: none; }
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>kundu003</h1>
+      <p class="name">kundu003</p>
+      <h1>181 DAYS</h1>
+
+      <section class="stats" aria-label="Progress">
+        <div>
+          <div class="remaining" id="remaining">181</div>
+          <p id="remaining-label">din bache hain</p>
+        </div>
+        <div class="right">
+          <div class="done-count"><span id="done-count">0</span><span>/181</span></div>
+          <p id="done-label">ho gaye · 0%</p>
+        </div>
+      </section>
+
+      <div
+        class="progress"
+        id="progress"
+        role="progressbar"
+        aria-valuenow="0"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="0% din ho gaye"
+      >
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <button type="button" class="mark-today" id="mark-today">
+        Aaj ka din mark karo — 181
+      </button>
+      <p class="complete" id="complete" hidden>Ho gaya! 181 din pure.</p>
+
+      <p class="hint">Kisi bhi circle par tap karke mark ya unmark kar sakte ho.</p>
+
+      <section class="grid" id="grid" aria-label="181 se 1 tak ke din"></section>
+
+      <footer>
+        <button type="button" class="reset" id="reset" disabled>Reset karo</button>
+        <span class="confirm-text" id="confirm-text" hidden>Saare din clear kar dun?</span>
+        <button type="button" class="confirm-yes" id="confirm-yes" hidden>Haan, reset karo</button>
+        <button type="button" class="confirm-no" id="confirm-no" hidden>Nahi</button>
+      </footer>
     </main>
+
+    <script>
+      (function () {
+        var TOTAL = 181;
+        var STORAGE_KEY = "kundu003-181-days-marks-v1";
+
+        function loadMarks() {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            var parsed = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(parsed)) return new Set();
+            return new Set(
+              parsed.filter(function (day) {
+                return Number.isInteger(day) && day >= 1 && day <= TOTAL;
+              })
+            );
+          } catch (error) {
+            return new Set();
+          }
+        }
+
+        function saveMarks() {
+          try {
+            window.localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify(Array.from(marked).sort(function (a, b) { return a - b; }))
+            );
+          } catch (error) {
+            /* Marks still work for this visit if storage is unavailable. */
+          }
+        }
+
+        var marked = loadMarks();
+        var grid = document.getElementById("grid");
+        var remainingEl = document.getElementById("remaining");
+        var remainingLabel = document.getElementById("remaining-label");
+        var doneCountEl = document.getElementById("done-count");
+        var doneLabel = document.getElementById("done-label");
+        var progress = document.getElementById("progress");
+        var progressFill = document.getElementById("progress-fill");
+        var markToday = document.getElementById("mark-today");
+        var complete = document.getElementById("complete");
+        var resetButton = document.getElementById("reset");
+        var confirmText = document.getElementById("confirm-text");
+        var confirmYes = document.getElementById("confirm-yes");
+        var confirmNo = document.getElementById("confirm-no");
+        var buttons = {};
+
+        function nextDay() {
+          for (var day = TOTAL; day >= 1; day--) {
+            if (!marked.has(day)) return day;
+          }
+          return null;
+        }
+
+        function render() {
+          var doneCount = marked.size;
+          var remaining = TOTAL - doneCount;
+          var percent = Math.round((doneCount / TOTAL) * 100);
+          var next = nextDay();
+
+          remainingEl.textContent = String(remaining);
+          remainingLabel.textContent = remaining === 1 ? "din bacha hai" : "din bache hain";
+          doneCountEl.textContent = String(doneCount);
+          doneLabel.textContent = "ho gaye · " + percent + "%";
+          progress.setAttribute("aria-valuenow", String(percent));
+          progress.setAttribute("aria-label", percent + "% din ho gaye");
+          progressFill.style.width = percent + "%";
+
+          if (next === null) {
+            markToday.hidden = true;
+            complete.hidden = false;
+          } else {
+            markToday.hidden = false;
+            complete.hidden = true;
+            markToday.textContent = "Aaj ka din mark karo — " + next;
+          }
+
+          for (var day = TOTAL; day >= 1; day--) {
+            var button = buttons[day];
+            var done = marked.has(day);
+            button.className = "day" + (done ? " done" : day === next ? " next" : "");
+            button.setAttribute("aria-pressed", done ? "true" : "false");
+            button.setAttribute(
+              "aria-label",
+              done
+                ? "Din " + day + " ho gaya, tap karke unmark karo"
+                : "Din " + day + " mark karo"
+            );
+          }
+
+          resetButton.disabled = doneCount === 0;
+        }
+
+        function toggle(day) {
+          if (marked.has(day)) {
+            marked.delete(day);
+          } else {
+            marked.add(day);
+          }
+          saveMarks();
+          render();
+        }
+
+        for (var day = TOTAL; day >= 1; day--) {
+          (function (currentDay) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "day";
+            button.textContent = String(currentDay);
+            button.addEventListener("click", function () {
+              toggle(currentDay);
+            });
+            buttons[currentDay] = button;
+            grid.appendChild(button);
+          })(day);
+        }
+
+        markToday.addEventListener("click", function () {
+          var next = nextDay();
+          if (next !== null) toggle(next);
+        });
+
+        function setConfirming(confirming) {
+          resetButton.hidden = confirming;
+          confirmText.hidden = !confirming;
+          confirmYes.hidden = !confirming;
+          confirmNo.hidden = !confirming;
+        }
+
+        resetButton.addEventListener("click", function () {
+          setConfirming(true);
+        });
+        confirmNo.addEventListener("click", function () {
+          setConfirming(false);
+        });
+        confirmYes.addEventListener("click", function () {
+          marked = new Set();
+          saveMarks();
+          setConfirming(false);
+          render();
+        });
+
+        render();
+      })();
+    </script>
   </body>
 </html>
