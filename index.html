@@ -155,19 +155,19 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <script>
 (function(){
 "use strict";
-var KEY="kundu003-study-2027-v5";
+var KEY="kundu003-study-2027-v6";
 var OLD_KEY="kundu003-181-days-marks-v1";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var defaults={
 tab:"home",
-insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. 28 Feb tak syllabus complete, chain todni nahi hai.",
+insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. Chain todni nahi hai.",
 metrics:[
 {k:"Daily padhai",v:"6–7",u:" hrs",d:"Roz ka target · 181 din"},
-{k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
-{k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
-{k:"181 din target",v:"1000+",u:" hrs",d:"Total padhai · 1 Jan–30 Jun"}],
+{k:"Syllabus covered",v:"46",u:"%",d:"Maths 52 · English 64 · Reasoning 78 · GK 24"},
+{k:"181 din target",v:"1000+",u:" hrs",d:"Total padhai · 1 Jan–30 Jun"},
+{k:"Streak",v:"181",u:" din",d:"1 Jan se 30 Jun 2027"}],
 streak:{doneDays:0,markedDate:""},
 tasks:[
 {id:uid(),t:"Maths",s:"Lecture + timed practice",done:false},
@@ -181,12 +181,11 @@ subjects:[
 {id:uid(),name:"Reasoning",note:"Mostly done · 50 Q roz",pct:78,shade:"#bdbdb6",log:{}},
 {id:uid(),name:"GK / GS",note:"Geography done · baaki subjects baaki",pct:24,shade:"transparent",log:{}}],
 timeLog:{},
-calNotes:{"2027-01-01":"Day 1","2027-02-28":"Syllabus deadline","2027-06-30":"Day 181"},
+calNotes:{"2027-01-01":"Day 1","2027-06-30":"Day 181"},
 diary:[
 {id:uid(),d:"1",t:"2027 Day 1 — streak shuru",s:"Fri 1 Jan · plan set, pehla tick"},
 {id:uid(),d:"2",t:"Maths + English vocab",s:"Number System · 15 words"},
-{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"},
-{id:uid(),d:"28",t:"28 Feb — syllabus deadline",s:"Feb end tak syllabus complete"}],
+{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"}],
 notes:[
 {id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
 {id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
