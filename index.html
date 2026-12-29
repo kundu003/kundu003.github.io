@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>kundu003</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        padding-bottom: max(24px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        background: #ffffff;
+        color: #111111;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 8vw, 3.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #111111; color: #ffffff; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>kundu003</h1>
+    </main>
+  </body>
+</html>
