@@ -126,9 +126,9 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 
 <section id="panel-tracker" hidden>
 <h1>Habit tracker</h1>
-<p class="sub">2027 ka grid — <b>1 Jan se 30 Jun, 181 din.</b> Gehera safed = zyada padhai. Hours log karo, grid bhar jayega.</p>
+<p class="sub">Sab subjects merge — <b>sirf time track hoga, month-wise.</b> Gehera safed = zyada ghante. Kisi din par tap karke us din ke ghante bhi badal sakte ho.</p>
 <div id="grids"></div>
-<div class="addrow"><input id="subjectInput" placeholder="Naya subject add karo..." autocomplete="off"><button id="subjectAdd" type="button">Add karo</button></div>
+
 </section>
 
 <section id="panel-calendar" hidden>
@@ -180,6 +180,7 @@ subjects:[
 {id:uid(),name:"English",note:"Grammar done · vocab chal raha hai",pct:64,shade:"#d8d8d2",log:{}},
 {id:uid(),name:"Reasoning",note:"Mostly done · 50 Q roz",pct:78,shade:"#bdbdb6",log:{}},
 {id:uid(),name:"GK / GS",note:"Geography done · baaki subjects baaki",pct:24,shade:"transparent",log:{}}],
+timeLog:{},
 calNotes:{"2027-01-01":"Day 1","2027-02-28":"Syllabus deadline","2027-06-30":"Day 181"},
 diary:[
 {id:uid(),d:"1",t:"2027 Day 1 — streak shuru",s:"Fri 1 Jan · plan set, pehla tick"},
@@ -236,21 +237,27 @@ return '<button type="button" class="card tile" data-subject="'+s.id+'"><span cl
 }).join("");
 Array.prototype.forEach.call(document.querySelectorAll("[data-subject]"),function(b){b.onclick=function(){state.tab="tracker";save();window.scrollTo(0,0);};});
 
-$("grids").innerHTML=state.subjects.map(function(s){
-var totalMin=Object.values(s.log||{}).reduce(function(a,b){return a+b;},0);
-var totalTxt=Math.floor(totalMin/60)+"h "+String(totalMin%60).padStart(2,"0")+"m";
+var monthNames=["January","February","March","April","May","June"];
+var monthShort=["Jan","Feb","Mar","Apr","May","Jun"];
+var totalAllMin=Object.values(state.timeLog||{}).reduce(function(a,b){return a+b;},0);
 var cells="";
 for(var i=0;i<181;i++){
 var d=new Date(2027,0,1+i);
-var mins=(s.log||{})[todayStr(d)]||0;
-var lvl=mins<=0?0:mins<45?.25:mins<90?.5:mins<150?.75:1;
-cells+='<div class="cell" title="'+todayStr(d)+'" style="'+(lvl?"background:#f4f4f2;opacity:"+lvl:"")+'"></div>';
+var ds=todayStr(d);
+var mins=(state.timeLog||{})[ds]||0;
+var lvl=mins<=0?0:mins<180?.22:mins<300?.45:mins<420?.72:1;
+cells+='<button type="button" class="cell" data-day="'+ds+'" title="'+ds+'" style="'+(lvl?"background:#f4f4f2;opacity:"+lvl:"")+'"></button>';
 }
-var months=["Jan","Feb","Mar","Apr","May","Jun"];
-return '<div class="card"><div class="subjhead"><b>'+esc(s.name)+'</b><span>'+totalTxt+' total</span></div><div class="grid">'+cells+'</div><div class="months">'+months.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div><div class="logrow"><button type="button" data-log="'+s.id+':30">+30 min</button><button type="button" data-log="'+s.id+':60">+1 hour</button><button type="button" data-log="'+s.id+':120">+2 hours</button><button type="button" data-delsubject="'+s.id+'" aria-label="Subject delete">×</button></div></div>';
+var monthCards=monthNames.map(function(mn,mi){
+var mMin=0,mDays=0;
+Object.keys(state.timeLog||{}).forEach(function(k){var parts=k.split("-");if(+parts[0]===2027&&+parts[1]===mi+1&&(state.timeLog[k]||0)>0){mMin+=state.timeLog[k];mDays++;}});
+var hrs=(mMin/60);
+var avg=mDays?(hrs/mDays):0;
+return '<div class="metric"><span class="k">'+mn+'</span><div class="v">'+(Math.round(hrs*10)/10)+'<small> hrs</small></div><div class="d">'+mDays+' din padhai · avg '+(Math.round(avg*10)/10)+' hrs/din</div></div>';
 }).join("");
-Array.prototype.forEach.call(document.querySelectorAll("[data-log]"),function(b){b.onclick=function(){var p=b.dataset.log.split(":");var s=state.subjects.find(function(x){return x.id===p[0];});if(!s)return;s.log=s.log||{};var k=todayStr();s.log[k]=(s.log[k]||0)+(+p[1]);save();};});
-Array.prototype.forEach.call(document.querySelectorAll("[data-delsubject]"),function(b){b.onclick=function(){var s=state.subjects.find(function(x){return x.id===b.dataset.delsubject;});if(s&&confirm(s.name+" subject delete kar dun?")){state.subjects=state.subjects.filter(function(x){return x.id!==s.id;});save();}};});
+$("grids").innerHTML='<div class="card"><div class="subjhead"><b>Sab subjects · total time</b><span>'+(Math.round(totalAllMin/6)/10)+' / 1000 hrs</span></div><div class="pbar"><i style="width:'+Math.min(100,totalAllMin/600)+'%"></i></div><div class="grid">'+cells+'</div><div class="months">'+monthShort.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div><div class="logrow"><button type="button" data-timelog="30">Aaj +30 min</button><button type="button" data-timelog="60">Aaj +1 hour</button><button type="button" data-timelog="120">Aaj +2 hours</button></div></div><div class="sec"><span>Month-wise time</span><span>2027</span></div><div class="metrics" style="margin-top:4px">'+monthCards+"</div>";
+Array.prototype.forEach.call(document.querySelectorAll("[data-timelog]"),function(b){b.onclick=function(){state.timeLog=state.timeLog||{};var k=todayStr();state.timeLog[k]=(state.timeLog[k]||0)+(+b.dataset.timelog);save();};});
+Array.prototype.forEach.call(document.querySelectorAll("[data-day]"),function(b){b.onclick=function(){var ds=b.dataset.day;state.timeLog=state.timeLog||{};var cur=((state.timeLog[ds]||0)/60);var v=prompt(ds+" — us din kitne ghante padhai hui?",cur);if(v===null)return;var hrs=parseFloat(v);if(isNaN(hrs)||hrs<=0)delete state.timeLog[ds];else state.timeLog[ds]=Math.round(hrs*60);save();};});
 
 var y=calCursor.getFullYear(),mo=calCursor.getMonth();
 $("calTitle").textContent=calCursor.toLocaleString("en",{month:"long"})+" "+y;
@@ -290,8 +297,6 @@ save();
 function addFrom(inputId,fn){var inp=$(inputId);var v=inp.value.trim();if(!v)return;fn(v);inp.value="";save();}
 $("taskAdd").onclick=function(){addFrom("taskInput",function(v){state.tasks.push({id:uid(),t:v,s:"",done:false});});};
 $("taskInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("taskAdd").click();});
-$("subjectAdd").onclick=function(){addFrom("subjectInput",function(v){state.subjects.push({id:uid(),name:v,note:"Naya subject",pct:0,shade:"#c9c9c2",log:{}});});};
-$("subjectInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("subjectAdd").click();});
 $("diaryAdd").onclick=function(){addFrom("diaryInput",function(v){state.diary.push({id:uid(),d:String(new Date().getDate()),t:v,s:""});});};
 $("diaryInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("diaryAdd").click();});
 $("pinBtn").onclick=function(){addFrom("noteInput",function(v){var cols=["#f4f4f0","#dcdcd6","#c9c9c2","#ffffff"];state.notes.unshift({id:uid(),t:v,s:"Abhi pin kiya",c:cols[state.notes.length%4],r:(state.notes.length%2?"1.5deg":"-1.5deg")});});};
