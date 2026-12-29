@@ -116,9 +116,6 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <div style="flex:1;min-width:0"><h3>181-day streak</h3><p id="streakText">Roz 6–7 ghante padhai · 1 Jan se 30 Jun 2027.</p><div class="dots" id="streakDots"></div><button class="mark" id="markBtn" type="button">Aaj ka din mark karo</button></div>
 </div>
 
-<div class="sec"><span>Aaj ka plan</span><span id="planCount"></span></div>
-<div id="tasks"></div>
-<div class="addrow"><input id="taskInput" placeholder="Naya task likho..." autocomplete="off"><button id="taskAdd" type="button">Add karo</button></div>
 
 <div class="sec"><span>Program · SSC CGL</span><span>Syllabus done</span></div>
 <div id="tiles"></div>
@@ -155,17 +152,17 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <script>
 (function(){
 "use strict";
-var KEY="kundu003-study-2027-v1";
+var KEY="kundu003-study-2027-v2";
 var OLD_KEY="kundu003-181-days-marks-v1";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var defaults={
 tab:"home",
-insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. 28 Feb tak syllabus complete, chain todni nahi hai.",
+insight:"Target set hai: 181 din mein 1000+ ghante padhai, roz 6–7 ghante. Chain todni nahi hai.",
 metrics:[
 {k:"Daily padhai",v:"6–7",u:" hrs",d:"Roz ka target · 181 din"},
-{k:"Syllabus done",v:"46",u:"%",d:"Target: 28 Feb 2027"},
+{k:"Syllabus done",v:"46",u:"%",d:"181 din · 1 Jan–30 Jun 2027"},
 {k:"Revision due",v:"3",u:" topics",d:"Alligation pehle — weak hai"},
 {k:"181 din target",v:"1000+",u:" hrs",d:"Total padhai · 1 Jan–30 Jun"}],
 streak:{doneDays:0,markedDate:""},
@@ -181,12 +178,11 @@ subjects:[
 {id:uid(),name:"Reasoning",note:"Mostly done · 50 Q roz",pct:78,shade:"#bdbdb6",log:{}},
 {id:uid(),name:"GK / GS",note:"Geography done · baaki subjects baaki",pct:24,shade:"transparent",log:{}}],
 timeLog:{},
-calNotes:{"2027-01-01":"Day 1","2027-02-28":"Syllabus deadline","2027-06-30":"Day 181"},
+calNotes:{"2027-01-01":"Day 1","2027-06-30":"Day 181"},
 diary:[
 {id:uid(),d:"1",t:"2027 Day 1 — streak shuru",s:"Fri 1 Jan · plan set, pehla tick"},
 {id:uid(),d:"2",t:"Maths + English vocab",s:"Number System · 15 words"},
-{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"},
-{id:uid(),d:"28",t:"28 Feb — syllabus deadline",s:"Feb end tak syllabus complete"}],
+{id:uid(),d:"3",t:"Reasoning mock + analysis",s:"Analyse → revise → mark → repeat"}],
 notes:[
 {id:uid(),t:"Alligation weak hai",s:"Pehle revise, phir 50 Q",c:"#f4f4f0",r:"-2deg"},
 {id:uid(),t:"Vocab Day 1",s:"15 words · recall check",c:"#dcdcd6",r:"1.5deg"},
@@ -207,29 +203,6 @@ function render(){
 var h=new Date().getHours();
 $("greeting").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Deepanshu.";
 $("insightText").textContent=state.insight;
-var doneTasks=state.tasks.filter(function(t){return t.done;}).length;
-$("metrics").innerHTML=state.metrics.map(function(m,i){
-var spark="";
-if(i<2){var base=i===0?[35,50,42,65,58,80,72]:[50,56,60,64,68,72,76];
-spark='<div class="spark">'+base.map(function(x){return '<i style="height:'+x+'%"></i>';}).join("")+"</div>";}
-return '<div class="metric"><span class="k">'+esc(m.k)+'</span><div class="v">'+esc(m.v)+'<small>'+esc(m.u)+'</small></div><div class="d">'+esc(m.d)+'</div>'+spark+"</div>";
-}).join("");
-
-var remain=181-state.streak.doneDays;
-$("remainNum").textContent=remain;
-$("ringArc").style.strokeDashoffset=String(283-(283*state.streak.doneDays/181));
-$("streakDots").innerHTML=Array.from({length:7},function(_,i){return '<i class="'+(i<Math.min(state.streak.doneDays,7)?"on":"")+'"></i>';}).join("");
-var marked=state.streak.markedDate===todayStr();
-var mb=$("markBtn");mb.textContent=marked?"Ho gaya aaj ka ✓":"Aaj ka din mark karo";mb.classList.toggle("done",marked);
-$("streakText").textContent=state.streak.doneDays>0?state.streak.doneDays+" din ho gaye · chain chal rahi hai":"Roz 6–7 ghante padhai · 1 Jan se 30 Jun 2027.";
-$("planCount").textContent=doneTasks+"/"+state.tasks.length+" done";
-
-$("tasks").innerHTML=state.tasks.map(function(t){
-return '<div class="task'+(t.done?" done":"")+'"><button type="button" class="tick" data-tick="'+t.id+'" aria-label="Tick karo">'+(t.done?"✓":"")+'</button><div style="flex:1;min-width:0"><div class="tt">'+esc(t.t)+'</div>'+(t.s?'<div class="ts">'+esc(t.s)+"</div>":"")+'</div><button type="button" class="del" data-deltask="'+t.id+'" aria-label="Delete">×</button></div>';
-}).join("")||'<div class="card" style="text-align:center;opacity:.6">Aaj ka plan khaali hai. Neeche se task add karo.</div>';
-Array.prototype.forEach.call(document.querySelectorAll("[data-tick]"),function(b){b.onclick=function(){var t=state.tasks.find(function(x){return x.id===b.dataset.tick;});if(t){t.done=!t.done;save();}};});
-Array.prototype.forEach.call(document.querySelectorAll("[data-deltask]"),function(b){b.onclick=function(){state.tasks=state.tasks.filter(function(x){return x.id!==b.dataset.deltask;});save();};});
-
 $("tiles").innerHTML=state.subjects.map(function(s){
 var letter=esc(s.name.trim().charAt(0).toUpperCase()||"?");
 var dark=s.shade!=="transparent";
@@ -295,8 +268,6 @@ else{state.streak.markedDate=todayStr();state.streak.doneDays=Math.min(181,state
 save();
 };
 function addFrom(inputId,fn){var inp=$(inputId);var v=inp.value.trim();if(!v)return;fn(v);inp.value="";save();}
-$("taskAdd").onclick=function(){addFrom("taskInput",function(v){state.tasks.push({id:uid(),t:v,s:"",done:false});});};
-$("taskInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("taskAdd").click();});
 $("diaryAdd").onclick=function(){addFrom("diaryInput",function(v){state.diary.push({id:uid(),d:String(new Date().getDate()),t:v,s:""});});};
 $("diaryInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("diaryAdd").click();});
 $("pinBtn").onclick=function(){addFrom("noteInput",function(v){var cols=["#f4f4f0","#dcdcd6","#c9c9c2","#ffffff"];state.notes.unshift({id:uid(),t:v,s:"Abhi pin kiya",c:cols[state.notes.length%4],r:(state.notes.length%2?"1.5deg":"-1.5deg")});});};
