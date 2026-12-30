@@ -97,6 +97,10 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(452px,calc(100% - 28px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(24,24,24,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:6px;z-index:10}
 .tab{background:transparent;border:0;color:#f4f4f2;font-size:12px;font-weight:800;border-radius:17px;padding:11px 2px;opacity:.55}
 .tab.on{background:#fff;color:#0a0a0a;opacity:1}
+.breakdown{font-size:12px;opacity:.6;margin-top:8px;font-weight:700;line-height:1.6}
+.smallgrid{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;margin-top:10px}
+.smallgrid .cell{border-radius:2px}
+.subjtoday{font-size:12px;opacity:.55;font-weight:700;margin-top:2px}
 .hint{font-size:12px;text-align:center;opacity:.45;margin:16px 4px 0;font-weight:700;line-height:1.5}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -128,7 +132,7 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 
 <section id="panel-tracker" hidden>
 <h1>Habit tracker</h1>
-<p class="sub">Sab subjects merge — <b>sirf time track hoga, month-wise.</b> Gehera safed = zyada ghante. Kisi din par tap karke us din ke ghante bhi badal sakte ho.</p>
+<p class="sub">Main tracker mein <b>sab subjects ka combined time</b> dikhega, month-wise. Neeche 4 chhote subject-wise tracker hain — wahan time add karo, total apne aap main tracker mein jud jayega. Gehera safed = zyada ghante.</p>
 <div id="grids"></div>
 
 </section>
@@ -200,6 +204,7 @@ var raw=localStorage.getItem(KEY);
 state=raw?JSON.parse(raw):JSON.parse(JSON.stringify(defaults));
 
 }catch(e){state=JSON.parse(JSON.stringify(defaults));}
+if(!state.clearedOldTimeLog20261230){state.timeLog={};state.clearedOldTimeLog20261230=true;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 var calCursor=new Date();if(calCursor<new Date(2027,0,1))calCursor=new Date(2027,0,1);else calCursor.setDate(1);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}render();}
 function $(id){return document.getElementById(id);}
@@ -235,25 +240,47 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-subject]"),functio
 
 var monthNames=["January","February","March","April","May","June"];
 var monthShort=["Jan","Feb","Mar","Apr","May","Jun"];
-var totalAllMin=Object.values(state.timeLog||{}).reduce(function(a,b){return a+b;},0);
+state.timeLog=state.timeLog||{};
+state.subjects.forEach(function(s){s.log=s.log||{};});
+function subjMinOn(ds){return state.subjects.reduce(function(a,s){return a+(s.log[ds]||0);},0);}
+function combinedOn(ds){return (state.timeLog[ds]||0)+subjMinOn(ds);}
+function logTotal(log){return Object.values(log||{}).reduce(function(a,b){return a+b;},0);}
+var mainOnlyMin=logTotal(state.timeLog);
+var subjTotals=state.subjects.map(function(s){return logTotal(s.log);});
+var totalAllMin=mainOnlyMin+subjTotals.reduce(function(a,b){return a+b;},0);
 var cells="";
 for(var i=0;i<181;i++){
 var d=new Date(2027,0,1+i);
 var ds=todayStr(d);
-var mins=(state.timeLog||{})[ds]||0;
+var mins=combinedOn(ds);
 var lvl=mins<=0?0:mins<180?.22:mins<300?.45:mins<420?.72:1;
-cells+='<button type="button" class="cell" data-day="'+ds+'" title="'+ds+'" style="'+(lvl?"background:#f4f4f2;opacity:"+lvl:"")+'"></button>';
+cells+='<div class="cell" title="'+ds+'" style="'+(lvl?"background:#f4f4f2;opacity:"+lvl:"")+'"></div>';
 }
 var monthCards=monthNames.map(function(mn,mi){
 var mMin=0,mDays=0;
-Object.keys(state.timeLog||{}).forEach(function(k){var parts=k.split("-");if(+parts[0]===2027&&+parts[1]===mi+1&&(state.timeLog[k]||0)>0){mMin+=state.timeLog[k];mDays++;}});
+var seenDays={};
+[state.timeLog].concat(state.subjects.map(function(s){return s.log;})).forEach(function(log){Object.keys(log).forEach(function(k){var parts=k.split("-");if(+parts[0]===2027&&+parts[1]===mi+1&&(log[k]||0)>0){mMin+=log[k];seenDays[k]=1;}});});
+mDays=Object.keys(seenDays).length;
 var hrs=(mMin/60);
 var avg=mDays?(hrs/mDays):0;
 return '<div class="metric"><span class="k">'+mn+'</span><div class="v">'+(Math.round(hrs*10)/10)+'<small> hrs</small></div><div class="d">'+mDays+' din padhai · avg '+(Math.round(avg*10)/10)+' hrs/din</div></div>';
 }).join("");
-$("grids").innerHTML='<div class="card"><div class="subjhead"><b>Sab subjects · total time</b><span>'+(Math.round(totalAllMin/6)/10)+' / 1000 hrs</span></div><div class="pbar"><i style="width:'+Math.min(100,totalAllMin/600)+'%"></i></div><div class="grid">'+cells+'</div><div class="months">'+monthShort.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div><div class="logrow"><button type="button" data-timelog="30">Aaj +30 min</button><button type="button" data-timelog="60">Aaj +1 hour</button><button type="button" data-timelog="120">Aaj +2 hours</button></div></div><div class="sec"><span>Month-wise time</span><span>2027</span></div><div class="metrics" style="margin-top:4px">'+monthCards+"</div>";
-Array.prototype.forEach.call(document.querySelectorAll("[data-timelog]"),function(b){b.onclick=function(){state.timeLog=state.timeLog||{};var k=todayStr();state.timeLog[k]=(state.timeLog[k]||0)+(+b.dataset.timelog);save();};});
-Array.prototype.forEach.call(document.querySelectorAll("[data-day]"),function(b){b.onclick=function(){var ds=b.dataset.day;state.timeLog=state.timeLog||{};var cur=((state.timeLog[ds]||0)/60);var v=prompt(ds+" — us din kitne ghante padhai hui?",cur);if(v===null)return;var hrs=parseFloat(v);if(isNaN(hrs)||hrs<=0)delete state.timeLog[ds];else state.timeLog[ds]=Math.round(hrs*60);save();};});
+var breakdown=state.subjects.map(function(s,si){return esc(s.name)+' '+(Math.round(subjTotals[si]/6)/10)+' hrs';}).join(' · ')+(mainOnlyMin>0?' · Bina subject '+(Math.round(mainOnlyMin/6)/10)+' hrs':'');
+var smallCards=state.subjects.map(function(s,si){
+var scells="";
+for(var j=0;j<181;j++){
+var sd=new Date(2027,0,1+j);
+var sds=todayStr(sd);
+var smins=s.log[sds]||0;
+var slvl=smins<=0?0:smins<60?.3:smins<120?.55:smins<180?.8:1;
+scells+='<button type="button" class="cell" data-subjday="'+si+':'+sds+'" title="'+esc(s.name)+' · '+sds+'" style="'+(slvl?"background:#f4f4f2;opacity:"+slvl:"")+'"></button>';
+}
+var todayMin=s.log[todayStr()]||0;
+return '<div class="card"><div class="subjhead"><b>'+esc(s.name)+'</b><span>'+(Math.round(subjTotals[si]/6)/10)+' hrs total</span></div><div class="subjtoday">Aaj: '+(Math.round(todayMin/6)/10)+' hrs</div><div class="smallgrid">'+scells+'</div><div class="logrow"><button type="button" data-subjlog="'+si+':30">+30 min</button><button type="button" data-subjlog="'+si+':60">+1 hour</button><button type="button" data-subjlog="'+si+':120">+2 hours</button></div></div>';
+}).join("");
+$("grids").innerHTML='<div class="card"><div class="subjhead"><b>Sab subjects · total time</b><span>'+(Math.round(totalAllMin/6)/10)+' / 1000 hrs</span></div><div class="pbar"><i style="width:'+Math.min(100,totalAllMin/600)+'%"></i></div><div class="breakdown">'+breakdown+'</div><div class="grid">'+cells+'</div><div class="months">'+monthShort.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div></div><div class="sec"><span>Subject-wise tracker</span><span>4 subjects</span></div>'+smallCards+'<div class="sec"><span>Month-wise time</span><span>2027</span></div><div class="metrics" style="margin-top:4px">'+monthCards+"</div>";
+Array.prototype.forEach.call(document.querySelectorAll("[data-subjlog]"),function(b){b.onclick=function(){var p=b.dataset.subjlog.split(":");var s=state.subjects[+p[0]];s.log=s.log||{};var k=todayStr();s.log[k]=(s.log[k]||0)+(+p[1]);save();};});
+Array.prototype.forEach.call(document.querySelectorAll("[data-subjday]"),function(b){b.onclick=function(){var p=b.dataset.subjday.split(":");var s=state.subjects[+p[0]];s.log=s.log||{};var ds=p[1];var cur=((s.log[ds]||0)/60);var v=prompt(s.name+" · "+ds+" — us din is subject mein kitne ghante padhai hui?",cur);if(v===null)return;var hrs=parseFloat(v);if(isNaN(hrs)||hrs<=0)delete s.log[ds];else s.log[ds]=Math.round(hrs*60);save();};});
 
 var y=calCursor.getFullYear(),mo=calCursor.getMonth();
 $("calTitle").textContent=calCursor.toLocaleString("en",{month:"long"})+" "+y;
