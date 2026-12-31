@@ -161,7 +161,7 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <script>
 (function(){
 "use strict";
-var KEY="kanika-gate-2027-v1";
+var KEY="kanika-gate-2027-v2";
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -174,12 +174,7 @@ metrics:[
 {k:"52 din target",v:"300+",u:" hrs",d:"Total padhai · 1 Jan–21 Feb"},
 {k:"Streak",v:"52",u:" din",d:"1 Jan se 21 Feb 2027"}],
 streak:{doneDays:0,markedDate:""},
-tasks:[
-{id:uid(),t:"Linear Algebra",s:"Concept + PYQ practice",done:false},
-{id:uid(),t:"Calculus / Real Analysis",s:"Theorems + questions",done:false},
-{id:uid(),t:"Probability",s:"Formula revision + practice",done:false},
-{id:uid(),t:"Mock / PYQ set",s:"Timed · phir analysis",done:false},
-{id:uid(),t:"Din ka total 6–7 ghante",s:"Ho jaye to streak mark karo",done:false}],
+tasks:[],
 subjects:[
 {id:uid(),name:"Linear Algebra",note:"Matrices · eigenvalues · vector spaces",pct:0,shade:"#f4f4f2",log:{}},
 {id:uid(),name:"Calculus",note:"Limits · continuity · integration",pct:0,shade:"#d8d8d2",log:{}},
