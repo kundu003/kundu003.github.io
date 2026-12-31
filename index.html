@@ -134,6 +134,13 @@ h1{margin:16px 0 2px;font-size:28px;line-height:1.12;font-weight:900;letter-spac
 <h1>Habit tracker</h1>
 <p class="sub">Main tracker mein <b>sab subjects ka combined time</b> dikhega, month-wise. Neeche 4 chhote subject-wise tracker hain — wahan time add karo, total apne aap main tracker mein jud jayega. Gehera safed = zyada ghante.</p>
 <div id="grids"></div>
+<div class="sec"><span>Backup</span><span>Data safe rakho</span></div>
+<div class="card" style="margin-top:4px">
+<div class="subjhead"><b>Backup</b><span>Streak + hours</span></div>
+<p style="margin:6px 0 0;font-size:13px;opacity:.6;line-height:1.5">Phone badlo ya browser data clear ho jaye to streak aur hours ja sakte hain. Backup file download karke rakh lo, phir kabhi bhi wapas la sakte ho.</p>
+<div class="logrow"><button type="button" id="backupDownload">Backup download karo</button><button type="button" id="backupRestore">Backup wapas lao</button></div>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+</div>
 
 </section>
 
@@ -326,6 +333,35 @@ $("taskAdd").onclick=function(){addFrom("taskInput",function(v){state.tasks.push
 $("taskInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("taskAdd").click();});
 $("calPrev").onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);render();};
 $("calNext").onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);render();};
+$("backupDownload").onclick=function(){
+var payload={app:"kundu003",key:KEY,exportedAt:new Date().toISOString(),state:state};
+var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="kundu003-backup-"+todayStr()+".json";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+};
+$("backupRestore").onclick=function(){$("backupFile").click();};
+$("backupFile").addEventListener("change",function(){
+var file=this.files&&this.files[0];
+this.value="";
+if(!file)return;
+var reader=new FileReader();
+reader.onload=function(){
+var parsed;
+try{parsed=JSON.parse(String(reader.result));}catch(e){alert("Ye backup file sahi nahi lag rahi bro. Wahi JSON file chuno jo yahan se download ki thi.");return;}
+var incoming=parsed&&parsed.state?parsed.state:parsed;
+if(!incoming||typeof incoming!=="object"||!Array.isArray(incoming.subjects)||!incoming.streak||typeof incoming.streak!=="object"){alert("Ye backup file sahi nahi lag rahi bro. Wahi JSON file chuno jo yahan se download ki thi.");return;}
+if(!confirm("Backup wapas laane se abhi ka data us backup se badal jayega. Pakka restore karun?"))return;
+incoming.clearedOldTimeLog20261230=true;
+state=incoming;
+save();
+alert("Ho gaya bro, backup wapas aa gaya. Streak aur hours check kar lo.");
+};
+reader.onerror=function(){alert("File padhi nahi gayi bro, ek baar phir try karo.");};
+reader.readAsText(file);
+});
 render();
 })();
 </script>
