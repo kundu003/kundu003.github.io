@@ -181,7 +181,10 @@ subjects:[
 {id:uid(),name:"Real Analysis",note:"Sequences · series · uniform convergence",pct:0,shade:"#bdbdb6",log:{}},
 {id:uid(),name:"Complex Analysis",note:"Analytic functions · residues",pct:0,shade:"#a8a8a0",log:{}},
 {id:uid(),name:"Differential Equations",note:"ODE · PDE · Laplace",pct:0,shade:"#8f8f88",log:{}},
-{id:uid(),name:"Probability",note:"Distributions · expectation · Bayes",pct:0,shade:"transparent",log:{}}],
+{id:uid(),name:"LPP",note:"Linear programming · simplex method",pct:0,shade:"#77776f",log:{}},
+{id:uid(),name:"Numerical Analysis",note:"Interpolation · numerical integration",pct:0,shade:"#f4f4f2",log:{}},
+{id:uid(),name:"Topology",note:"Open sets · compactness · connectedness",pct:0,shade:"#d8d8d2",log:{}},
+{id:uid(),name:"Functional Analysis",note:"Normed spaces · Banach · Hilbert",pct:0,shade:"transparent",log:{}}],
 timeLog:{},
 calNotes:{"2027-01-01":"Day 1","2027-02-21":"GATE Exam"},
 diary:[
@@ -274,7 +277,7 @@ scells+='<button type="button" class="cell" data-subjday="'+si+':'+sds+'" title=
 var todayMin=s.log[todayStr()]||0;
 return '<div class="card"><div class="subjhead"><b>'+esc(s.name)+'</b><span>'+(Math.round(subjTotals[si]/6)/10)+' hrs total</span></div><div class="subjtoday">Aaj: '+(Math.round(todayMin/6)/10)+' hrs</div><div class="smallgrid">'+scells+'</div><div class="logrow"><button type="button" data-subjlog="'+si+':30">+30 min</button><button type="button" data-subjlog="'+si+':60">+1 hour</button><button type="button" data-subjlog="'+si+':120">+2 hours</button></div></div>';
 }).join("");
-$("grids").innerHTML='<div class="card"><div class="subjhead"><b>Sab subjects · total time</b><span>'+(Math.round(totalAllMin/6)/10)+' / 300 hrs</span></div><div class="pbar"><i style="width:'+Math.min(100,totalAllMin/180)+'%"></i></div><div class="breakdown">'+breakdown+'</div><div class="grid">'+cells+'</div><div class="months">'+monthShort.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div></div><div class="sec"><span>Subject-wise tracker</span><span>6 subjects</span></div>'+smallCards+'<div class="sec"><span>Month-wise time</span><span>2027</span></div><div class="metrics" style="margin-top:4px">'+monthCards+"</div>";
+$("grids").innerHTML='<div class="card"><div class="subjhead"><b>Sab subjects · total time</b><span>'+(Math.round(totalAllMin/6)/10)+' / 300 hrs</span></div><div class="pbar"><i style="width:'+Math.min(100,totalAllMin/180)+'%"></i></div><div class="breakdown">'+breakdown+'</div><div class="grid">'+cells+'</div><div class="months">'+monthShort.map(function(x){return "<span>"+x+"</span>";}).join("")+'</div></div><div class="sec"><span>Subject-wise tracker</span><span>9 subjects</span></div>'+smallCards+'<div class="sec"><span>Month-wise time</span><span>2027</span></div><div class="metrics" style="margin-top:4px">'+monthCards+"</div>";
 Array.prototype.forEach.call(document.querySelectorAll("[data-subjlog]"),function(b){b.onclick=function(){var p=b.dataset.subjlog.split(":");var s=state.subjects[+p[0]];s.log=s.log||{};var k=todayStr();s.log[k]=(s.log[k]||0)+(+p[1]);save();};});
 Array.prototype.forEach.call(document.querySelectorAll("[data-subjday]"),function(b){b.onclick=function(){var p=b.dataset.subjday.split(":");var s=state.subjects[+p[0]];s.log=s.log||{};var ds=p[1];var cur=((s.log[ds]||0)/60);var v=prompt(s.name+" · "+ds+" — us din is subject mein kitne ghante padhai hui?",cur);if(v===null)return;var hrs=parseFloat(v);if(isNaN(hrs)||hrs<=0)delete s.log[ds];else s.log[ds]=Math.round(hrs*60);save();};});
 
